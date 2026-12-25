@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qo'shinlar razvedkasi (serjantlar uchun) — Interaktiv Test</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            tactical: {
+              50: '#f3f6f2',
+              100: '#e3eae0',
+              200: '#c8d6c3',
+              300: '#a3b89c',
+              400: '#789470',
+              500: '#587551',
+              600: '#435c3e',
+              700: '#364a32',
+              800: '#2d3d2a',
+              900: '#1f2b1d',
+              950: '#121a11',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f3f6f2;
+    }
+    /* Custom scrollbar for clean tactical look */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e3eae0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #587551;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #364a32;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased flex flex-col">
+
+  <!-- Sticky Header with Progress & Live Stats -->
+  <header class="sticky top-0 z-40 bg-tactical-900 text-white shadow-lg border-b border-tactical-700">
+    <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-tactical-700 border border-tactical-500 flex items-center justify-center shrink-0 shadow-inner">
+            <!-- Tactical Shield / Compass SVG Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5.25-3.5 9.74-7 11-3.5-1.26-7-5.75-7-11V7l7-4z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+              QO'SHINLAR RAZVEDKASI
+            </h1>
+            <p class="text-xs text-tactical-200 font-medium">
+              Serjantlar uchun &bull; 100 ta test savoli
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Counters -->
+        <div class="flex items-center flex-wrap gap-2 sm:gap-3 text-xs sm:text-sm font-semibold">
+          <div class="px-3 py-1.5 rounded-lg bg-tactical-800 border border-tactical-600 flex items-center gap-1.5" title="Ishlangan savollar">
+            <span class="text-tactical-200">Ishlandi:</span>
+            <span id="stat-answered" class="text-white font-bold">0/100</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-lg bg-emerald-900/70 border border-emerald-500/60 flex items-center gap-1.5" title="To'g'ri javoblar">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-emerald-200">To'g'ri:</span>
+            <span id="stat-correct" class="text-white font-bold">0</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-lg bg-rose-900/70 border border-rose-500/60 flex items-center gap-1.5" title="Noto'g'ri javoblar">
+            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+            <span class="text-rose-200">Xato:</span>
+            <span id="stat-wrong" class="text-white font-bold">0</span>
+          </div>
+          <button
+            id="btn-finish-top"
+            type="button"
+            class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold transition shadow-sm cursor-pointer"
+          >
+            Testni yakunlash
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3">
+        <div class="w-full h-2.5 bg-tactical-950 rounded-full overflow-hidden border border-tactical-700">
+          <div
+            id="progress-bar"
+            class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 rounded-full transition-all duration-300 ease-out"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+    <!-- Helper Info Banner -->
+    <div class="mb-6 p-4 rounded-2xl bg-white border border-tactical-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-sm text-slate-600">
+        <span class="font-semibold text-tactical-800">Qo'llanma:</span>
+        Har bir savol uchun faqat bitta variant tanlanadi. To'g'ri javob
+        <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-xs">yashil</span>,
+        noto'g'ri javob esa
+        <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold text-xs">qizil</span>
+        rangga bo'yaladi (to'g'ri javob ham yashil bilan ko'rsatiladi). Javob berilgan savolni qayta o'zgartirib bo'lmaydi.
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-scroll-unanswered"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-tactical-100 hover:bg-tactical-200 text-tactical-900 border border-tactical-300 transition cursor-pointer"
+        >
+          Keyingi savolga o'tish
+        </button>
+        <button
+          id="btn-reset-top"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer"
+        >
+          Qaytadan
+        </button>
+      </div>
+    </div>
+
+    <!-- Questions Container -->
+    <div id="questions-container" class="space-y-5"></div>
+
+    <!-- Bottom Finish Action -->
+    <div class="mt-8 p-6 rounded-2xl bg-tactical-900 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold">Testni tugatdingizmi?</h2>
+        <p class="text-sm text-tactical-200">
+          Natijangizni ko'rish va foizdagi bahoni olish uchun tugmani bosing.
+        </p>
+      </div>
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <button
+          id="btn-finish-bottom"
+          type="button"
+          class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-tactical-950 font-bold text-sm transition shadow-md cursor-pointer"
+        >
+          Testni yakunlash
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-5 text-center text-xs text-slate-500 border-t border-tactical-200 bg-white">
+    &laquo;Qo'shinlar razvedkasi (serjantlar uchun)&raquo; &mdash; Interaktiv o'quv test tizimi (100 savol)
+  </footer>
+
+  <!-- Results Modal -->
+  <div
+    id="result-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-tactical-200 overflow-hidden transform transition-all">
+      <!-- Modal Header -->
+      <div class="bg-tactical-900 text-white px-6 py-5 text-center relative">
+        <button
+          id="btn-close-modal"
+          type="button"
+          aria-label="Oynani yopish"
+          class="absolute top-4 right-4 w-8 h-8 rounded-full bg-tactical-800 hover:bg-tactical-700 text-tactical-200 hover:text-white flex items-center justify-center transition cursor-pointer"
+        >
+          &times;
+        </button>
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-tactical-800 border border-tactical-600 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h2 id="modal-title" class="text-xl font-extrabold tracking-tight">Test natijalari</h2>
+        <p id="modal-subtitle" class="text-sm text-tactical-200 mt-1">Qo'shinlar razvedkasi (serjantlar uchun)</p>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6">
+        <!-- Percentage Grade Circle -->
+        <div class="text-center mb-6">
+          <div id="result-percent" class="text-5xl font-extrabold text-tactical-900 tracking-tight">0%</div>
+          <div id="result-grade-badge" class="inline-block mt-2 px-4 py-1 rounded-full text-sm font-bold bg-tactical-100 text-tactical-800">
+            Natija
+          </div>
+          <p id="result-unanswered-note" class="text-xs text-slate-500 mt-2 hidden"></p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-2xl font-extrabold text-slate-800" id="result-total">100</div>
+            <div class="text-xs font-medium text-slate-500 mt-0.5">Jami savol</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+            <div class="text-2xl font-extrabold text-emerald-700" id="result-correct">0</div>
+            <div class="text-xs font-medium text-emerald-700 mt-0.5">To'g'ri</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+            <div class="text-2xl font-extrabold text-rose-700" id="result-wrong">0</div>
+            <div class="text-xs font-medium text-rose-700 mt-0.5">Noto'g'ri</div>
+          </div>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button
+            id="btn-restart-modal"
+            type="button"
+            class="flex-1 py-3 px-4 rounded-xl bg-tactical-800 hover:bg-tactical-700 active:bg-tactical-900 text-white font-bold text-sm transition shadow-sm cursor-pointer"
+          >
+            Qaytadan boshlash
+          </button>
+          <button
+            id="btn-review-modal"
+            type="button"
+            class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition cursor-pointer"
+          >
+            Savollarni ko'rish
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Data & Application Logic -->
+  <script>
+    // Rasmiy javoblar kaliti (1-100)
+    const ANSWER_KEY = {
+      1: 'd', 2: 'b', 3: 'd', 4: 'a', 5: 'd', 6: 'a', 7: 'd', 8: 'b', 9: 'b', 10: 'a',
+      11: 'e', 12: 'a', 13: 'd', 14: 'b', 15: 'b', 16: 'b', 17: 'a', 18: 'd', 19: 'a', 20: 'b',
+      21: 'e', 22: 'd', 23: 'a', 24: 'a', 25: 'b', 26: 'b', 27: 'b', 28: 'b', 29: 'a', 30: 'd',
+      31: 'b', 32: 'a', 33: 'b', 34: 'b', 35: 'a', 36: 'b', 37: 'a', 38: 'e', 39: 'a', 40: 'd',
+      41: 'b', 42: 'd', 43: 'a', 44: 'd', 45: 'b', 46: 'd', 47: 'a', 48: 'e', 49: 'a', 50: 'b',
+      51: 'd', 52: 'a', 53: 'b', 54: 'd', 55: 'b', 56: 'a', 57: 'd', 58: 'a', 59: 'd', 60: 'e',
+      61: 'e', 62: 'd', 63: 'b', 64: 'a', 65: 'a', 66: 'a', 67: 'a', 68: 'b', 69: 'e', 70: 'a',
+      71: 'a', 72: 'd', 73: 'b', 74: 'd', 75: 'e', 76: 'a', 77: 'b', 78: 'a', 79: 'a', 80: 'a',
+      81: 'd', 82: 'b', 83: 'd', 84: 'b', 85: 'b', 86: 'a', 87: 'b', 88: 'b', 89: 'd', 90: 'b',
+      91: 'd', 92: 'b', 93: 'e', 94: 'd', 95: 'a', 96: 'a', 97: 'a', 98: 'a', 99: 'b', 100: 'd'
+    };
+
+    // Barcha 100 ta test savoli va variantlari (a, b, d, e)
+    const QUESTIONS = [
+      {
+        id: 1,
+        q: "Razvedka nima?",
+        options: {
+          a: "jangovar ta’minotning asosiy turi. U jangga hozirlik ko‘rish va muvaffaqiyat bilan amalga oshirish uchun kerak bo‘lgan dushman va bo‘lajak harakatlar hududi haqidagi ma’lumotni qo‘lga kiritish maqsadida vzvod komandirlari, shtablar va qo‘shinlar tomonidan olib boriladigan tadbirlar majmuasi demakdir.",
+          b: "jangovar ta’minotning turi. U jangga hozirlik ko‘rish uchun kerak bo‘lgan dushman va bo‘lajak harakatlar hududi haqidagi ma’lumotni qo‘lga kiritish maqsadida barcha darajadagi komandirlar tomonidan olib boriladigan tadbirlar kompleksi demakdir.",
+          d: "jangovar ta’minotning eng asosiy turi bo‘lib u jangga hozirlik ko‘rish va muvaffaqiyat bilan amalga oshirish uchun kerak bo‘lgan dushman va bo‘lajak harakatlar hududi haqidagi ma’lumotni qo‘lga kiritish maqsadida barcha darajadagi komandirlar, shtablar va qo‘shinlar tomonidan olib boriladigan tadbirlar majmuasi demakdir.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 2,
+        q: "LPR-1ning texnik tavsiflari?",
+        options: {
+          a: "nishonni aniqlash masofasi -145m-20 000 mgacha; nishonni masofasini aniqlashda maksimal xatosi – 15 m-dan ortiq emas; magnit azimutni o‘lchashda o‘rtacha xatosi 0-03dan ortiq emas; kattaytirib berishi – 7.5 karra; og‘irligi 3 kg; komplektning massasi – 4.5 kg.",
+          b: "nishonni aniqlash masofasi -145 m-20 000 m-gacha; nishonni masofasini aniqlashda maksimal xatosi – 10 m-dan ortiq emas; magnit azimutni o‘lchashda o‘rtacha xatosi 0-03dan ortiq emas; kattaytirib berishi – 7 karra; og‘irligi 2.5 kg; komplektning massasi – 5 kg.",
+          d: "nishonni aniqlash masofasi -130m-21 000 m-gacha; nishonni masofasini aniqlashda maksimal xatosi – 5 m-dan ortiq emas; magnit azimutni o‘lchashda o‘rtacha xatosi 0-02dan ortiq emas; kattaytirib berishi – 8 karra; og‘irligi 2.6 kg; komplektning massasi – 4.8 kg.",
+          e: "Barcha javob noto‘g‘ri."
+        }
+      },
+      {
+        id: 3,
+        q: "Razvedkaga chiqqan shaxsiy tarkibga o‘zi bilan olib yurish taqiqlanadi:",
+        options: {
+          a: "har qanday xizmat va boshqa hujjatlar, davlat mukofotlari, fotosuratlar, jangovar texnikaning formulyarlari, topografik xaritalar yoki joy sxemalari;",
+          b: "shaxsiy buyumlar, davlat mukofotlari, xatlar, rasmlar, jangovar texnika formulyarlari, o‘z harbiy bo‘linmalari tushirilgan topografik xaritalar.",
+          d: "har qanday xizmat va boshqa hujjatlar, shaxsiy narsalar, davlat mukofotlari, xatlar, fotosuratlar, jangovar texnikaning formulyarlari, topografik xaritalarda o‘z harbiy bo‘linmalari haqida ma’lumotlar;",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 4,
+        q: "Zamonaviy umumqo‘shin jangi taktik harakatlari turlari?",
+        options: {
+          a: "asosiy – mudofaa va hujum; ta’minlovchi – jangdan chiqish, marsh yurishi va tashish, joyda joylashish, qayta guruhlash, taktik havo-desanti tarkibidagi harakatlar, razvedka, qo‘riqlov va boshqalar; qo‘shinlarning maxsus harakatlari – mojaro sodir bo‘layotgan hududni kuch bilan nazorat qilish, razvedka-jangovar harakatlari, bevosita qurshab olish va qurshab olingan hududda jangarilarning qurollangan tuzilmalarini yakson qilish hisoblanadi.",
+          b: "asosiylari – mudofaa, qo‘shinlarning belgilangan joyda joylashuvi va qo‘riqlash; ta’minlovchi – harakatlanish, razvedka; QMX – razvedka-jangovar faoliyat, bevosita qurolli ziddiyatlarni hal etishda dushmanning qurolli tuzilmalarini blokirovka qilish va yo‘q qilish.",
+          d: "asosiylari – mudofaa, qo‘shinlarning belgilangan joyda joylashuvi va qo‘riqlash; ta’minlovchi – harakatlanish, razvedka;",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 5,
+        q: "Manyovr nima?",
+        options: {
+          a: "dushmanga nisbatan qulay joyni tanlash maqsadida jangovar harakatlar vaqtida bo‘linmalarning komandir ko‘rsatgan yo‘nalish tomon tartibli harakati hamda dushmanning eng muhim obyektlariga keng ta’sir etish uchun o‘t ochishni ko‘chirish (taqsimlash).",
+          b: "dushmanning eng muhim obyektlariga keng ta’sir etish uchun unga nisbatan qulay joyni tanlash va kerakli kuch va vositalar gruppirovkasini yaratish maqsadida jangovar harakatlar vaqtida qo‘shilmalarning komandir ko‘rsatgan yangi yo‘nalish tomon tartibli harakati.",
+          d: "qo‘shinlarning dushmandan ustun keladigan holatga ega bo‘lish, kuch va vositalarning zaruriy turkumini yaratish maqsadida jang davomida bir joydan boshqa joyga uyushqoqlik bilan ko‘chib o‘tishi, shuningdek, dushmanga yanada samarali talafot yetkazish uchun zarbalar va o‘t ochish amallarini bir joydan boshqa joyga ko‘chirish yoki boshqa nishonga qaratish (yopirilma o‘t ochish yoki aksincha, ushbu amallarni tarqoq holatda bajarishni) anglatadi.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 6,
+        q: "Okop qazish ovozi necha metrdan eshitiladi?",
+        options: {
+          a: "500-1000 m",
+          b: "300-400 m",
+          d: "600-900 m",
+          e: "900-1000 m"
+        }
+      },
+      {
+        id: 7,
+        q: "Avtomatning ovozi necha metrdan eshitiladi?",
+        options: {
+          a: "3 km",
+          b: "10 km",
+          d: "5 km",
+          e: "4 km"
+        }
+      },
+      {
+        id: 8,
+        q: "Piyodalarning harakatining ovozi necha metrdan eshitiladi?",
+        options: {
+          a: "200 m",
+          b: "300 m",
+          d: "500 m",
+          e: "600 m"
+        }
+      },
+      {
+        id: 9,
+        q: "Brigadada razvedka olib borish zonalarining uzoqligi?",
+        options: {
+          a: "keng ko‘lamli razvedka 15 km gacha, batafsil razvedka zonasi 5 km gacha.",
+          b: "keng ko‘lamli razvedka 25 km gacha, batafsil razvedka zonasi 10 km gacha.",
+          d: "keng ko‘lamli razvedka 25 km gacha, batafsil razvedka zonasi 5 km gacha.",
+          e: "keng ko‘lamli razvedka 20 km gacha, batafsil razvedka zonasi 15 km gacha."
+        }
+      },
+      {
+        id: 10,
+        q: "Razvedka ma’lumoti nima?",
+        options: {
+          a: "razvedka organlari (razvedka manbalari)dan olingan va hali qayta ishlanmagan ma’lumot hisoblanadi.",
+          b: "tinchlik davrida razvedka organlaridan olingan va hali qayta ishlanmagan ma’lumot hisoblanadi.",
+          d: "urush davrida razvedka organlaridan olingan va hali qayta ishlanmagan ma’lumot hisoblanadi.",
+          e: "razvedka organlaridan olingan va qayta ishlangan ma’lumot hisoblanadi."
+        }
+      },
+      {
+        id: 11,
+        q: "Batalyonda razvedka olib borish zonalarining uzoqligi?",
+        options: {
+          a: "keng ko‘lamli razvedka 7 km gacha, batafsil razvedka zonasi 5 km gacha.",
+          b: "keng ko‘lamli razvedka 15 km gacha, batafsil razvedka zonasi 5 km gacha.",
+          d: "keng ko‘lamli razvedka 8 km gacha, batafsil razvedka zonasi 3 km gacha.",
+          e: "keng ko‘lamli razvedka 10 km gacha, batafsil razvedka zonasi 5 km gacha."
+        }
+      },
+      {
+        id: 12,
+        q: "Razvedkaning faolligi nimalarda namoyon bo‘ladi?",
+        options: {
+          a: "razvedkani tashkillashtiradigan, uni barcha mavjud imkoniyatlar va usullardan foydalanib turli sharoitlarda olib boradigan hamda razvedka ma’lumotlarini qo‘lga kirita oladigan komandirlar va shtablar, shuningdek bo‘linmalar (organlar)ning qat’iy harakatida.",
+          b: "razvedkani tashkillashtirishda barcha mavjud imkoniyatlar va usullardan foydalanib turli sharoitlarda olib boradigan komandirlarning qat’iy harakatida.",
+          d: "razvedkani tashkillashtiradigan, uni barcha mavjud imkoniyatlar va usullardan foydalanib tungi va turli sharoitlarda olib boradigan hamda razvedka ma’lumotlarini qo‘lga kirita oladigan komandirlar va bo‘linmalar (organlar)ning qat’iy harakatida.",
+          e: "razvedkani tashkillashtiradigan, uni barcha mavjud imkoniyatlar va usullardan foydalanib turli sharoitlarda olib boradigan komandirlar va shtablarning qat’iy harakatida."
+        }
+      },
+      {
+        id: 13,
+        q: "Qo‘shinlar maxsus harakatlar deganda nimani tushunasiz?",
+        options: {
+          a: "maqsadga aniq yo‘naltirilgan, vazifalar va taktik usullar bo‘yicha kelishilgan, umumqo‘shin qo‘shilmalari tomonidan qo‘shinlarning boshqa turlari, QK maxsus qo‘shinlari hamda IIV va MXX idoralari bilan hamkorlikda terroristik guruhlarini yo‘q qilishga qaratilgan harakatlar kompleksiga aytiladi.",
+          b: "maqsadga aniq yo‘naltirilgan, vazifalar, joy, vaqt, hudud va chegara bo‘yicha kelishilgan, maxsus bo‘linmalar, qo‘shinlarning boshqa turlari hamda IIV va MXX idoralari tomonidan qurolli ziddiyatni hal qilishda terrorchi, diversiya va dushmanning qurolli guruhlarini tor-mor qilishga qaratilgan taktika usullari harakatlar kompleksiga aytiladi.",
+          d: "maqsadga aniq yo‘naltirilgan, vazifalar, joy va taktik usullar bo‘yicha kelishilgan, umumqo‘shin qo‘shilmalari va bo‘linmalari tomonidan qo‘shinlarning boshqa turlari, QK maxsus qo‘shinlari hamda IIV va MXX idoralari, harbiy tuzilmalari bilan hamkorlikda qurolli ziddiyatni hal qilishda terrorchi, diversiya va dushmanning qurolli guruh (otryad)larini yo‘q qilish (tor-mor) qilishga qaratilgan harakatlar kompleksiga aytiladi.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 14,
+        q: "Razvedkaga qo‘yiladigan asosiy talablar?",
+        options: {
+          a: "uzluksizlik, faollik, tezkorlik, yashirinlik, ishonchlilik, razvedka olib borilayotgan obyektlarning joylashgan joyi (koordinatasi)ni to‘g‘ri aniqlash.",
+          b: "maqsadga intiluvchanlik, uzluksizlik, faollik, tezkorlik, yashirinlik, ishonchlilik, razvedka olib borilayotgan obyektlarning joylashgan joyi (koordinatasi)ni to‘g‘ri aniqlash.",
+          d: "intiluvchanlik, uzluksizlik, faollik, tezkorlik, yashirinlik, ishonchlilik, razvedka olib borilayotgan obyektlarning joylashgan joyi (koordinatasi)ni to‘g‘ri aniqlash.",
+          e: "barcha javoblar to‘g‘ri."
+        }
+      },
+      {
+        id: 15,
+        q: "Tankning ovozi tuproqda necha metrdan eshitiladi?",
+        options: {
+          a: "3 km",
+          b: "2 km",
+          d: "4 km",
+          e: "7 km"
+        }
+      },
+      {
+        id: 16,
+        q: "Razvedka organi – bu?",
+        options: {
+          a: "jangovar vazifalarni bajarish uchun mo‘ljallangan shtatli yoki tuziladigan bo‘linma (zarur vositalar bilan birga)",
+          b: "ma’lum razvedka vazifalarni bajarish uchun mo‘ljallangan shtatli yoki vaqtincha tuziladigan bo‘linma (guruh) (zarur vositalar bilan birga)",
+          d: "razvedka vazifalarni bajarish uchun mo‘ljallangan shtatli yoki vaqtincha chaqiriladigan bo‘linma.",
+          e: "razvedka vazifalarni bajarish uchun mo‘ljallangan shtatli yoki vaqtincha ishlatiladigan texnik vositalar."
+        }
+      },
+      {
+        id: 17,
+        q: "Harbiy razvedkaning asosiy usullari?",
+        options: {
+          a: "kuzatuv, yashirincha quloq solish, qidiruv, zarba, pistirma, razvedka jangi.",
+          b: "kuzatuv, yashirincha quloq solish, qidiruv, pistirma, jang razvedkasi.",
+          d: "kuzatuv, yashirincha quloq solish, qidiruv, zarba, jang razvedkasi.",
+          e: "kuzatuv, yashirincha quloq solish, o‘rganish, pistirma, zarba, qidiruv, jang razvedkasi."
+        }
+      },
+      {
+        id: 18,
+        q: "Kuzatuv bu –",
+        options: {
+          a: "razvedkaning keng tarqalgan usuli. U jangning barcha turida, istalgan faslda va kunda tashkil etiladi.",
+          b: "razvedkaning keng tarqalgan usuli. U jangning barcha turida, istalgan faslda va kunda tashkil etiladi. Dushmanni kuzatish shaxsan komandir, shtab ofitserlari hamda barcha qo‘mondonlik, kuzatuv va qo‘mondonlik-kuzatuv punktlarining kuzatuvchilari tomonidan uzluksiz tarzda olib boriladi.",
+          d: "kuzatuv razvedkaning asosiy usullaridan biri bo‘lib dushman haqida aniq ma’lumotlarni to‘planishini ta’minlaydi. Kuzatuv dushman va joy to‘g‘risida aniq ma’lumotlarni olishga imkon yaratadi.",
+          e: "Barcha javoblar to‘g‘ri."
+        }
+      },
+      {
+        id: 19,
+        q: "Hududni razvedka qilish qanday vazifalarni bajarish uchun amalga oshiriladi?",
+        options: {
+          a: "relef xususiyatlari, tabiiy to‘siqlarning mavjudligi, tuproq, yo‘l, suv manbasi holati, suv to‘siqlari xarakteri, kechuv va o‘tish joyi mavjudligi; hududning qo‘shinlarning jangovar harakati va harakatlanishi, OQQ, YuAQni qo‘llanishi va ulardan himoyalanishga ta’sir etish darajasi; vayrona, yong‘in va sel osti hududlar, radioaktiv, kimyoviy va bakteriologik (biologik) zaharlangan zona (hudud)lar hamda ularni yengish va aylanib o‘tish mumkin bo‘lgan yo‘nalishlarni aniqlash.",
+          b: "relef xususiyatlari, tabiiy to‘siqlarning mavjudligi, yo‘l, suv manbasi, kechuv va o‘tish joyi mavjudligi; YuAQni qo‘llanishi va ulardan himoyalanish; yong‘in va sel osti hududlar, kimyoviy va bakteriologik zaharlangan hududlar hamda ularni yengish va aylanib o‘tish mumkin bo‘lgan yo‘nalishlarni aniqlash.",
+          d: "relef xususiyatlari, tabiiy to‘siqlarning mavjudligi, tuproq, suv manbasi holati, suv to‘siqlari xarakteri, hududning qo‘shinlarning jangovar harakati va harakatlanishiga ta’sir etish darajasi; vayrona, yong‘in va sel osti hududlar, radioaktiv, kimyoviy va bakteriologik zaharlangan zona (hudud)lar hamda ularni yengish va aylanib o‘tish mumkin bo‘lgan yo‘nalishlarni aniqlash.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 20,
+        q: "Yashirincha quloq solish – bu?",
+        options: {
+          a: "dushman bilan yaqinlashganda, shuningdek dushmanning front ortiga qarshi harakat qilganda qo‘llaniladigan razvedka usuli. U kunning istalgan vaqtida, ayniqsa tunda va ko‘rish imkoniyatlari cheklangan sharoitlarda olib boriladi.",
+          b: "dushman bilan bevosita yaqinlashganda, shuningdek dushmanning front ortiga qarshi harakat qilganda razvedka organlari tomonidan keng qo‘llaniladigan razvedka usuli. U kunning istalgan vaqtida, ayniqsa tunda va ko‘rish imkoniyatlari cheklangan sharoitlarda, texnik vositalarni qo‘llagan yoki qo‘llamagan holda olib boriladi.",
+          d: "dushman bilan bevosita yaqinlashganda, shuningdek razvedka idoralari tomonidan keng qo‘llaniladigan razvedka usuli. U kunning istalgan vaqtida, ayniqsa tunda va ko‘rish imkoniyatlari cheklangan sharoitlarda olib boriladi.",
+          e: "dushman bilan bevosita yaqinlashganda, shuningdek dushman hududida harakatlanganda razvedka idoralari tomonidan keng qo‘llaniladigan asosiy razvedka usuli. U kunning istalgan vaqtida, ayniqsa tunda va ko‘rish imkoniyatlari cheklangan sharoitlarda, texnik vositalarni qo‘llagan yoki qo‘llamagan holda olib boriladi."
+        }
+      },
+      {
+        id: 21,
+        q: "Razvedka jangi – bu?",
+        options: {
+          a: "razvedka jangi birlashma komandirining qaroriga ko‘ra dushmanning mudofaa chegarasini yorib o‘tish oldidan, o‘q otish tizimi va to‘siqlarini, shuningdek uning birinchi pozitsiyadagi mavjud qo‘shinlarini fosh qilish maqsadida olib boriladi.",
+          b: "qism komandirining qaroriga ko‘ra dushmanning mudofaa chegarasini yorib o‘tish oldidan, o‘q otish tizimi va to‘siqlarini, shuningdek uning birinchi pozitsiyadagi mavjud qo‘shinlarini fosh qilish maqsadida olib boriladi.",
+          d: "dushmanning mudofaa chegarasini yorib o‘tish oldidan, o‘q otish tizimi va to‘siqlarini, shuningdek qo‘shinlarini fosh qilish maqsadida olib boriladi.",
+          e: "Razvedka jangi birlashmalar qo‘mondoni qaroriga ko‘ra dushmanning mudofaa chegarasini yorib o‘tish oldidan, uning mudofaa xarakterini aniqlash, o‘q otish tizimi va to‘siqlarini, shuningdek uning birinchi pozitsiyadagi mavjud qo‘shinlarini fosh qilish maqsadida olib boriladi. Razvedka jangi faqatgina razvedka ma’lumotlarini qo‘lga kiritishning boshqa yo‘li qolmagandagina olib boriladi."
+        }
+      },
+      {
+        id: 22,
+        q: "Kuzatuv posti (KP)?",
+        options: {
+          a: "KP 2-3 kuzatuvchilardan iborat bo‘ladi, ularning biri boshliq etib tayinlanadi. Post kuzatuv asbob-anjomlari, katta masshtabli karta yoki joy sxemasi bilan jihozlangan bo‘ladi.",
+          b: "kuzatuv post yer ustida harakat qilayotgan nishonlarni razvedka qilish uchun radiolakatsion stansiyasi o‘rnatilgan post.",
+          d: "razvedka vazifalarini kuzatish usuli bilan bajarayotgan bir guruh harbiy xizmatchilar. Kuzatuv post vazifani harakatda (harakat vositalarida, tank, BMP, BTR) yoki joyidan (muhandis jihatdan tayyorlangan va niqoblangan) bajarishi mumkin. Kuzatuv post tarkibi ikki-uch harbiy xizmatchidan iborat bo‘lib, ulardan bittasi katta kuzatuvchi.",
+          e: "KP 3-4 kuzatuvchilardan iborat bo‘ladi, ularning biri boshliq etib tayinlanadi. Post kuzatuv asbob-anjomlari, katta masshtabli karta yoki joy sxemasi va kuzatuv jurnali, telefon, soat, aloqa vositalari, yoritgich va xabar tarqatish signali (jihozlari) bilan jihozlangan bo‘ladi."
+        }
+      },
+      {
+        id: 23,
+        q: "Kuzatuv postida nimalar ko‘rsatiladi?",
+        options: {
+          a: "orientirlar va kodlangan (shartli) mahalliy jismlarning nomlanishlari, dushman va o‘z bo‘linmalari haqidagi ma’lumotlar, KP tarkibi, KP joyi, alohida e’tibor beriladigan kuzatuv sektori, kuzatuv natijalarining bildiruv tartibi va xabar berish signallari.",
+          b: "orientirlar va kodlangan (shartli) mahalliy jismlarning nomlari, dushman haqidagi ma’lumotlar, KP tarkibi, alohida e’tibor beriladigan KP joyi, kuzatuv natijalarining bildiruv tartibi.",
+          d: "mahalliy jismlarning orientirlari va kodli nomlari, dushman to‘g‘risidagi ma’lumotlar, KP joyi, kuzatuv sektori (bularga alohida e’tibor beriladi), kuzatuv natijalari haqida bildiruv berish tartibi.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 24,
+        q: "Kuzatuv (KP) uchun qanday zonalar belgilanadi?",
+        options: {
+          a: "yaqin – 400 m gacha, o‘rta – 800 m gacha va uzoq – ko‘rinishning uzoq nuqtasigacha.",
+          b: "yaqin – 200 m gacha, o‘rta – 1000 m gacha va uzoq – ko‘rinishning uzoq nuqtasigacha.",
+          d: "yaqin – 300 m gacha, o‘rta – 600 m gacha va uzoq – ko‘rinishning uzoq nuqtasigacha.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 25,
+        q: "Taynik – bu?",
+        options: {
+          a: "maxsus tayinlangan bo‘linmalar jangovar faoliyatining asosini aloqa o‘rnatish turi, unda moddiy texnik vositalarni saqlash ham mumkin.",
+          b: "oldindan tayyorlangan shartli joy yoki buyum bo‘lib ma’lumotlarni saqlash, yashirish, tashish va olish uchun mo‘ljallangan.",
+          d: "ma’lumotlar va materiallarni yashirish, saqlash hamda olish uchun foydalaniladigan tabiiy yoki maxsus jihozlangan yashirin joy yoki mahalliy buyum.",
+          e: "yer yoki binoning qulay joylarida yirik hajmda jihozlangan bo‘lib ma’lumotlar va moddiy texnik vositalarni saqlashga ishlaydi."
+        }
+      },
+      {
+        id: 26,
+        q: "Yolg‘on razvedka ma’lumotlari?",
+        options: {
+          a: "yolg‘on ma’lumotlar yuzaga kelgan vaziyatga mos keladi yoki ularning yolg‘onligi rad qilib bo‘lmaydigan tarzda isbotlangan.",
+          b: "yolg‘on ma’lumotlar yuzaga kelgan vaziyatga mos kelmaydi, boshqa manbalardan olingan ma’lumotlarga zid keladi yoki ularning yolg‘onligi rad qilib bo‘lmaydigan tarzda isbotlangan.",
+          d: "yolg‘on ma’lumotlar yuzaga kelgan vaziyatga mos kelmaydi, boshqa manbalardan olingan ma’lumotlarga zid keladi.",
+          e: "yolg‘on ma’lumotlar yuzaga kelgan vaziyatga mos kelmaydi, boshqa manbalardan olingan ma’lumotlarga zid keladi yoki ularning yolg‘onligi aytilgan."
+        }
+      },
+      {
+        id: 27,
+        q: "Razvedka-zarba harakatlari (RZB) o‘tkazishdan maqsad?",
+        options: {
+          a: "aviatsiya va artilleriya zarbalaridan keyin dushman obyektlarini yo‘q qilishni yakunlash, dushmanning yirik qurollangan otryadlari harakat marshrutini razvedka qilishni oxiriga yetkazish, ularning terroristik, razvedka-diversiya va jangovar guruhlari jamlangan joylarni aniqlash.",
+          b: "aviatsiya va artilleriya zarbalaridan keyin dushman obyektlarini yo‘q qilishni yakunlash, dushmanning yirik qurollangan otryadlari harakat marshrutini razvedka qilishni oxiriga yetkazish, ularning terroristik, razvedka-diversiya va jangovar guruhlari jamlangan joylarni aniqlash, shuningdek qo‘riqlanadigan baza, omborlarini, boshqaruv va aloqa punktlarini, keyinchalik ularga artilleriya va aviatsiya zarbalarini yo‘naltirish va to‘g‘rilash uchun, qulay sharoit bo‘lganda esa yo‘q qilish uchun.",
+          d: "aviatsiya va artilleriya zarbalaridan keyin dushman obyektlarini yo‘q qilishni yakunlash, dushmanning yirik qurollangan otryadlari harakat marshrutini razvedka qilishni oxiriga yetkazish, ularning terroristik, razvedka-diversiya va jangovar guruhlari jamlangan joylarni aniqlash, shuningdek qo‘riqlanadigan baza, omborlarini aniqlash.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 28,
+        q: "Reyd (reyd-ishg‘ol) harakatlari o‘tkazishdan maqsad?",
+        options: {
+          a: "dushmanning aniqlangan qurollangan tuzilmalari gruppirovkalarini, uning bazalarini, boshqaruv punktlarini, omborlarini va boshqa muhim obyektlarini yo‘q qilish.",
+          b: "aniqlangan dushman qurolli tuzilmalari, uning bazalari, boshqaruv punktlari, omborlari va boshqa muhim obyektlarini yo‘q qilish; ichkarida mudofaaga o‘tayotgan dushman turkumlari va ularning yordamga kelayotgan rezervlariga qarata ketma-ket zarbalar berish; ko‘chib yuruvchi o‘t ochish vositalarini yo‘q qilish maqsadlarida olib boriladi.",
+          d: "dushmanning aniqlangan qurollangan tuzilmalari gruppirovkalarini, uning bazalarini, boshqaruv punktlarini, omborlarini va boshqa muhim obyektlarini ularga kombinatsiyalangan zarbalar berish bilan yo‘q qilish.",
+          e: "aniqlangan dushman qurolli tuzilmalari, uning bazalari, boshqaruv punktlari, omborlari va boshqa muhim obyektlarini yo‘q qilish."
+        }
+      },
+      {
+        id: 29,
+        q: "Qidiruv o‘tkazish sur’ati?",
+        options: {
+          a: "ochiq joyda – 2-4 km/soat, o‘rtacha kesishgan joyda – 1-2 km/soat, tog‘li joyda – 300-500 m/soat.",
+          b: "yopiq joyda – 2-4 km/soat, o‘rtacha kesishgan joyda – 1-2 km/soat, tog‘li joyda – 350-700 m/soat.",
+          d: "ko‘rinmas joyda – 3-5 km/soat, kesishgan joyda – 1-2 km/soat, tog‘li joyda – 400-600 m/soat.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 30,
+        q: "Mudofaa – bu?",
+        options: {
+          a: "dushmanning ustun kuchlari hujumini qaytarish, unga iloji boricha ko‘proq talafot yetkazish, hududlarini saqlab qolish kabi asosiy maqsadda amalga oshiriladi.",
+          b: "dushmanning ustun kuchlari hujumini qaytarish, unga iloji boricha ko‘proq talafot yetkazish, muhim hududlarini saqlab qolish kabi asosiy maqsadda amalga oshiriladi, shu bilan keyingi harakatlar uchun qulay zamin yaratgan holda.",
+          d: "kuch va son jihatdan ustun bo‘lgan dushman hujumini barbod qilish yoki qaytarish, unga shikast yetkazish, muhim yo‘nalishlarni (hududlarni, obyektlarni) to‘sish, himoya qilish (saqlab qolish), asosiy yo‘nalishlarda dushman kuchlaridan ustunlikka erishish va hujumga o‘tish uchun qulay sharoitlar yaratish maqsadlarida qo‘llaniladi.",
+          e: "joyning mudofaaga tayyorlangan hududlarini qattiq qarshilik ko‘rsatgan holda qo‘lda saqlab turish mobaynida dushmanga imkon qadar ko‘proq talafot yetkazishni nazarda tutuvchi jang turi."
+        }
+      },
+      {
+        id: 31,
+        q: "Hujum – bu?",
+        options: {
+          a: "dushmanni to‘la tor-mor etish va mintaqaning muhim hududlarini egallash uchun amalga oshiriladi.",
+          b: "dushmanni tor-mor (yakson) qilish va joydagi muhim hududlarni (marralarni, obyektlarni) egallash maqsadlarida o‘tkaziladi.",
+          d: "dushmanni to‘la yo‘q qilish va mintaqaning muhim hududlari (chegara, obyektlari)ni egallash uchun amalga oshiriladi. Hujumning turlariga ro‘paradan hujum, ta’qib qilish va reyd harakatlari kiradi.",
+          e: "ataka qilish, bo‘linmalarni uning joylashuvini chuqurligi tomon shiddatli harakatlanishi, tirik kuchni yo‘q qilish va asir olish."
+        }
+      },
+      {
+        id: 32,
+        q: "Bo‘linmalarning doimiy jangovar shayligi nimaga bog‘liq?",
+        options: {
+          a: "bo‘linmalarning doimiy jangovar shayligi ularning har qanday vaqtda hamjihatlik bilan, belgilangan vaqtda jangga kirisha olishi va qo‘yilgan jangovar vazifalarni muvaffaqiyatli bajara olishiga bog‘liq.",
+          b: "bo‘linmalarning hamjihatlik bilan jangga kirisha olishi va qo‘yilgan jangovar vazifalarni muvaffaqiyatli bajara olishiga bog‘liq.",
+          d: "doimiy jangovar shaylik, belgilangan vaqtda jangga kirisha olishi va jangovar vazifalarni bajara olishiga bog‘liq.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 33,
+        q: "MTRG ning bevosita tayyorgarligi o‘z ichiga oladi?",
+        options: {
+          a: "maxsus tayinlangan ofitser tomonidan rejalashtirilgan va MTRG shaxsiy tarkibining aniq jangovar vazifa masalalari bo‘yicha tayyorgarligiga qaratilgan MTRG komandiri o‘tkazadigan tadbirlar majmui.",
+          b: "maxsus tayinlangan qism shtabi tomonidan rejalashtirilgan va MTRG shaxsiy tarkibining aniq jangovar vazifa masalalari bo‘yicha sifatli tayyorgarligiga qaratilgan tezkor ofitser va xizmat boshlig‘i o‘tkazadigan tadbirlar majmui.",
+          d: "maxsus tayinlangan qism shtabi tomonidan rejalashtirilgan va MTRG shaxsiy tarkibining tayyorgarligiga qaratilgan, MTRG komandiri va qism shtabi o‘tkazadigan tadbirlar majmui.",
+          e: "Maxsus tayinlangan qism komandiri tomonidan rejalashtirilgan va aniq jangovar vazifa masalalari bo‘yicha sifatli tayyorgarlikka qaratilgan tezkor ofitser va MTRG komandiri o‘tkazadigan tadbirlar majmui."
+        }
+      },
+      {
+        id: 34,
+        q: "Dushmanni razvedka qilish qanday maqsadlarda olib boriladi?",
+        options: {
+          a: "qo‘shinlar gruppirovkasi, ayniqsa OQQ va YuAQni qo‘llash va yetkazish vositalari mavjudligi hamda ularning joylashuv joyi va qo‘llashga tayyorlik holati; kuchli va kuchsiz taraflari; o‘t ochish vositalari, razvedka, aerodromlari va harbiy aviatsiyasi qo‘nish maydonlarining joylashuv joyi; hududlarning muhandislik jihozlanish darajasi va xarakteri; to‘siqlar tizimini aniqlash.",
+          b: "uning jangovar tarkibi, tegishliligi, jangovar qobiliyati, joylashuvi va qo‘shinlar gruppirovkasi, ayniqsa OQQ va YuAQni qo‘llash va yetkazish vositalari mavjudligi hamda ularning joylashuv joyi va qo‘llashga tayyorlik holati; harakatlari xarakteri, maqsadi, kuchli va kuchsiz taraflari; o‘t ochish va REK vositalari, razvedka, HHM, BP, aerodromlari va harbiy aviatsiyasi qo‘nish maydonlarining joylashuv joyi; hududlar (pozitsiyasi)ning muhandislik jihozlanish darajasi va xarakteri; to‘siqlar tizimi; yangi kurash vositalari, jangni olib borish usul va uslublari; dushman qo‘shini va mahalliy aholining ma’naviy-ruhiy holatini aniqlash.",
+          d: "qurollarni qo‘llash va yetkazish vositalari mavjudligi hamda ularning qo‘llashga tayyorlik holati; harakatlari xarakteri, kuchli va kuchsiz taraflari; yangi kurash vositalari, jangni olib borish usul va uslublari; dushman qo‘shini va mahalliy aholining ma’naviy-ruhiy holatini aniqlash.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 35,
+        q: "Taynik qo‘llanishiga ko‘ra?",
+        options: {
+          a: "aloqa uchun, saqlash uchun, transportirovka uchun.",
+          b: "katta o‘lchamli, kichik o‘lchamli.",
+          d: "asosiy, zaxira, vaqtinchalik.",
+          e: "1 va 4 javoblar to‘g‘ri"
+        }
+      },
+      {
+        id: 36,
+        q: "Taktik razvedka obyektlari nima?",
+        options: {
+          a: "harbiy aviatsiya qo‘nish maydoni; brigada (polk), batalyon va ularga teng bo‘lgan qo‘shin turlari qism (bo‘linma)lari boshqaruv punkti, artilleriya batareyasi, qurollarni boshqaruv punkti hamda razvedka chizig‘ida joylashgan yuqori turuvchi qo‘shilma (birlashma)lar boshqaruv punkti elementlari; harbiy aloqa tugunlari; harbiy til qism (bo‘linma)lari va idoralari.",
+          b: "OQQ va YuAQni qo‘llash vositalari, maxsus o‘q-dorini (OQQ) saqlash (ta’minot) harakatdagi dala punkti; rota (mudofaada – oldingi chiziqdagi guruh qo‘shilganda) va dushmanning unga teng bo‘lgan qo‘shini boshqa turlarining bo‘linmalari; havodagi taktik va harbiy aviatsiya guruhi (alohida samolyot va vertolyotlar), harbiy aviatsiya qo‘nish maydoni; brigada (polk), batalyon va ularga teng bo‘lgan qo‘shin turlari qism (bo‘linma)lari boshqaruv punkti, artilleriya batareyasi, qurollarni boshqaruv punkti hamda razvedka chizig‘ida joylashgan yuqori turuvchi qo‘shilma (birlashma)lar boshqaruv punkti elementlari; mina maydoni, boshqa turdagi to‘siqlar, OQQ vositalaridan zararlangan hududlar, suvli to‘siqlardan o‘tish joylari, harbiy aloqa tugunlari; harbiy til qism (bo‘linma)lari va idoralari.",
+          d: "OQQ va YuAQni qo‘llash vositalari, maxsus o‘q-dorini (OQQ) saqlash harakatdagi dala punkti; hamda razvedka chizig‘ida joylashgan yuqori turuvchi qo‘shilma (birlashma)lar boshqaruv punkti elementlari; mina maydoni, boshqa turdagi to‘siqlar, OQQ vositalaridan zararlangan hududlar, harbiy aloqa tugunlari; harbiy til qism (bo‘linma)lari va idoralari.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 37,
+        q: "Razvedkaga ko‘rsatilgan asosiy talablar?",
+        options: {
+          a: "aniq bir maqsadga intiluvchanlik, muttasil, faollik, tezkorlik, yashirin, aniqlik, razvedka qilayotgan obyektlarni (nishonlarni) aniq koordinatalarini olishi.",
+          b: "aniq bir maqsadga intiluvchanlik, muttasil, dolzarblik, tezkorlik, yashirin, aniqlik, razvedka qilayotgan obyektlarni (nishonlarni) aniq aniqlay olishi.",
+          d: "aniq bir maqsadga intiluvchanlik, muttasil, tezkorlik, ishonchlilik, aniqlik, razvedka qilayotgan obyektlarni (nishonlarni) aniq aniqlay olishi.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 38,
+        q: "Afsona (legenda) o‘z tarkibi va mo‘ljallanganligi bo‘yicha quyidagicha bo‘linadi?",
+        options: {
+          a: "asosiy, zaxiradagi, haqiqatgo‘y.",
+          b: "asosiy, zaxiradagi, soxta.",
+          d: "asosiy, zaxiradagi, shaxsiy.",
+          e: "Asosiy, zaxiradagi, vaqtincha."
+        }
+      },
+      {
+        id: 39,
+        q: "Bazaga joylashtirish bu?",
+        options: {
+          a: "razvedka organini dushman ortiga chiqarish usuli bo‘lib, u shaxsiy tarkib va moddiy vositalarni operatsiya rejasiga ko‘ra dushmanga tashlab ketilgan hududga oldindan yashirin joylashtirish tushuniladi.",
+          b: "razvedka organini dushman ortiga chiqarish usuli bo‘lib, u yomon ko‘rish sharoitida shaxsiy tarkibni razvedka qilinayotgan davlat hududiga uzoq vaqtga yashirin joylashtirish tushuniladi.",
+          d: "razvedka organini dushman ortiga chiqarish usuli bo‘lib, u shaxsiy tarkib va moddiy vositalarni, vaqt bo‘lganida esa baza inshootlarini dushman hududiga oldindan yashirin joylashtirish tushuniladi.",
+          e: "razvedka organini dushman ortiga chiqarish usuli bo‘lib, u jang boshlanguniga qadar shaxsiy tarkib va moddiy vositalarni dushman hududiga oldindan yashirin joylashtirish tushuniladi."
+        }
+      },
+      {
+        id: 40,
+        q: "Qo‘shimcha baza bu?",
+        options: {
+          a: "tezkor ofitser buyrug‘iga ko‘ra RG boradigan agentura razvedkachilari tomonidan oldindan tayyorlangan va jihozlangan joy.",
+          b: "kuchli qor ko‘chishi va sel ketishi sharoitida bazadan foydalanishning imkoni bo‘lmasa, RG boradigan guruh kuchlari tomonidan oldindan tayyorlangan va jihozlangan joy.",
+          d: "vaziyat asosiy bazadan foydalanishga imkon bermagan vaqtda, RG boradigan oldindan tayyorlangan va jihozlangan joy.",
+          e: "guruh komandiri va tezkor ofitser buyrug‘iga ko‘ra RG boradigan agentura razvedkachilari tomonidan oldindan tayyorlangan va jihozlangan joy."
+        }
+      },
+      {
+        id: 41,
+        q: "Yig‘in punkti – bu?",
+        options: {
+          a: "guruh komandiri tomonidan hududda (kartada) RG shaxsiy tarkibi yig‘ilishi uchun tanlangan joy.",
+          b: "hududda (karta, reja va maketda) RG shaxsiy tarkibi yig‘ilishi uchun tanlangan joy (nuqta).",
+          d: "RG harakatlanadigan hudud bo‘ylab (karta va rejada) guruh komandiri tomonidan RG shaxsiy tarkibi yig‘ilishi uchun tanlangan joy (nuqta).",
+          e: "guruh komandiri tomonidan hududda (karta va maketda) RG pistirmaga uchraganda shaxsiy tarkibi yig‘ilishi uchun tanlangan joy (nuqta)."
+        }
+      },
+      {
+        id: 42,
+        q: "Razvedka kuch va vositalari deganda nima tushuniladi?",
+        options: {
+          a: "razvedka kuch va vositalariga barcha turdagi qo‘shinlarning shtatli bo‘linmalari o‘zlarining jangovar texnikasi va harakatlanish vositalari bilan birga kiradi.",
+          b: "razvedka kuch va vositalariga barcha turdagi qo‘shinlarning shtatli bo‘linmalari o‘zlarining razvedka, jangovar texnikasi va harakatlanish vositalari bilan birga kiradi.",
+          d: "razvedka kuch va vositalariga barcha turdagi qo‘shin va maxsus qo‘shinlarning shtatli razvedka bo‘linmalari o‘zlarining razvedka, jangovar texnikasi va harakatlanish vositalari bilan birga kiradi.",
+          e: "razvedka kuch va vositalariga barcha turdagi qo‘shin va maxsus qo‘shinlarning shtatdan tashqari razvedka bo‘linmalari o‘zlarining razvedka, jangovar texnikasi va harakatlanish vositalari bilan birga kiradi."
+        }
+      },
+      {
+        id: 43,
+        q: "Qidiruv – nima?",
+        options: {
+          a: "dushman obyektini aniqlash maqsadida joyni ketma-ket ko‘zdan kechirish.",
+          b: "oldindan belgilangan dushman obyektiga bo‘linmaning (guruh) yashirincha borishi, unga to‘satdan hujum qilishi va asirlar, hujjatlarni qo‘lga kiritish jarayonlarini o‘z ichiga oluvchi razvedkani o‘tkazishning asosiy usuli.",
+          d: "oldindan belgilangan dushman obyektiga bo‘linmaning (guruh) yashirincha borishi, unga to‘satdan hujum qilishi va hujjatlar, qurol-yarog‘ namunalarini qo‘lga kiritish jarayonlarini o‘z ichiga oluvchi razvedkani o‘tkazishning usuli.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 44,
+        q: "Qidiruvni o‘tkazish jangovar tartibi?",
+        options: {
+          a: "zabt etish, to‘sish va zaxira kichik guruhlari.",
+          b: "zabt etish va ta’minot kichik guruhlari.",
+          d: "dozorlar va asosiy kuch.",
+          e: "zabt etish, to‘sish va zaxira kichik guruhlari."
+        }
+      },
+      {
+        id: 45,
+        q: "Diversiya – bu?",
+        options: {
+          a: "suvga cho‘ktirish va portlatish orqali dushmanning muhim obyektlarini ishdan chiqarish, yo‘q qilish bo‘yicha maxfiy, puxta tayyorlangan maxsus tadbiri.",
+          b: "RGning yoqish va suvga cho‘ktirish orqali dushmanning eng muhim obyektlarini yoki ularning elementlarini ishdan chiqarish bo‘yicha maxfiy, puxta tayyorlangan maxsus tadbiri.",
+          d: "boshqaruv punktlari va boshqa muhim obyektlarni iste’moldan chiqarish maqsadida oldindan o‘rganib chiqilgan dushmanga to‘satdan hujum qilishdan iborat.",
+          e: "asirlar, qurol-yarog‘ va jangovar texnika namunalarini qo‘lga kiritish, shuningdek boshqaruv punktlarini ishdan chiqarish maqsadida dushmanga to‘satdan hujum qilishdan iborat."
+        }
+      },
+      {
+        id: 46,
+        q: "Pistirma – bu?",
+        options: {
+          a: "razvedka olib borish usuli bo‘lib, dushmanning harakat yo‘lidagi razvedka organlari yoki bo‘linmalarining yashirin holatda, qo‘qqisdan unga hujum qilishni o‘z ichiga oladi.",
+          b: "razvedka olib borish usuli bo‘lib, dushmanning harakat yo‘lidagi razvedka organlari yoki bo‘linmalarining oldindan yashirin holatda, qo‘qqisdan unga hujum qilib asirga olishni o‘z ichiga oladi.",
+          d: "razvedka olib borish usuli bo‘lib, dushmanning harakat yo‘lidagi razvedka organlari yoki bo‘linmalarining oldindan va yashirin holatda, qo‘qqisdan unga hujum qilib asirga olishni, hujjatlarini, qurol-yarog‘ namunalarini, jangovar texnika va uskunalarini qo‘lga olishni o‘z ichiga oladi.",
+          e: "razvedka olib borish usuli bo‘lib, dushmanning harakat yo‘lidagi razvedka organlari yoki bo‘linmalarining yashirin holatda birgalikda qo‘qqisdan unga hujum qilib asirlarni, hujjatlarni, qurol-yarog‘ namunalarini, jangovar texnika va uskunalarini qo‘lga olishni o‘z ichiga oladi."
+        }
+      },
+      {
+        id: 47,
+        q: "Pistirma olib borish uchun jangovar tartibda quyidagilar tayinlanadi?",
+        options: {
+          a: "Kuzatuvchilar, qo‘lga olish, minalashtirish va o‘t bilan madad beruvchi kichik guruhi.",
+          b: "Kuzatuvchilar, o‘t bilan madad beruvchi, zaxira va ta’minot guruhi.",
+          d: "Kuzatuvchilar, minalashtirish va qo‘lga olish guruhi.",
+          e: "Kuzatuvchilar, qo‘lga olish va zaxira guruhi."
+        }
+      },
+      {
+        id: 48,
+        q: "Asosiy yig‘in joyi bu?",
+        options: {
+          a: "RGning pistirmaga uchragandan so‘ng asosiy punkt sifatida RGning yig‘ilishi uchun oldindan belgilangan joy.",
+          b: "RGni razvedka qilinayotgan dushman ortida guruh komandiri tomonidan o‘rnatilgan vaqtda kartada asosiy punkt sifatida RGning yig‘ilishi uchun oldindan va shartli ravishda belgilangan joy.",
+          d: "dushman ortida RG ajratilgandan so‘ng guruh komandiri tomonidan belgilangan joy.",
+          e: "hududda guruh komandiri tomonidan belgilangan vaqtda shartli ravishda asosiy punkt sifatida RGning yig‘ilishi uchun oldindan belgilangan va tanlangan joy."
+        }
+      },
+      {
+        id: 49,
+        q: "MTRG dushman ortiga tashlash qaysi yo‘llar bilan amalga oshiriladi?",
+        options: {
+          a: "yer, havo va suv orqali.",
+          b: "qo‘shinlarni ajratuvchi chiziq va neytral zona orqali.",
+          d: "davlat chegarasi va front chizig‘i orqali.",
+          e: "qonuniy va noqonuniy."
+        }
+      },
+      {
+        id: 50,
+        q: "RGning imkoniyatlari?",
+        options: {
+          a: "obyekti yoki rayoni belgilanadi. Sutka davomida RG 1-5 obyektlarda yoki tog‘li hududda maydoni 200 km² gacha bo‘lgan rayonda razvedka ishlarini olib borishi mumkin.",
+          b: "RG tomonidan razvedkaning obyekti yoki rayoni belgilanadi. Bir sutka davomida RG 1-2 obyektlarda yoki tekis joyda 100 km² gacha bo‘lgan rayonda razvedka ishlarini olib borishi mumkin.",
+          d: "obyekti yoki rayoni belgilanadi. Sutka davomida RG 1-6 obyektlarda yoki tog‘li hududda maydoni 50 km² gacha yoki tekis joyda 150 km² gacha bo‘lgan rayonda razvedka ishlarini olib borishi mumkin.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 51,
+        q: "Razvedka guruhiga nimalar ko‘rsatiladi?",
+        options: {
+          a: "razvedka hududi.",
+          b: "razvedka chizig‘i yoki yo‘nalishi.",
+          d: "obyekt yoki razvedka hududi.",
+          e: "razvedka obyekti va keyingi harakatlar yo‘nalishi."
+        }
+      },
+      {
+        id: 52,
+        q: "Jangovar razvedka dozori (JRD)?",
+        options: {
+          a: "JRD jang vaqtida, shuningdek motoo‘qchi (tank, tog‘-o‘qchi, parashyut-desantchi, desant-shturmchi) batalyonlarning, ayrim vaqtlarda vzvodlarning dushman bilan bevosita yaqinlashmaganida dushmanning o‘t ochish vositalari, pistirmalar, to‘siqlarini aniqlash, o‘z qo‘shinlarining front va qanotlari atrofidagi hududda razvedka olib borish uchun esa majburiy tarzda guruhga jo‘natiladi. JRD kuzatuv, pistirma va jang orqali o‘z vazifalarini bajaradi.",
+          b: "motoo‘qchi (tog‘-o‘qchi, parashyut-desantchi) batalyonlarning dushman bilan bevosita yaqinlashmaganida, o‘t ochish vositalari, pistirmalarni aniqlash, o‘z qo‘shinlarining front va qanotlari atrofidagi hududda razvedka olib borish uchun majburiy tarzda guruhga jo‘natiladi.",
+          d: "JRD jang vaqtida, shuningdek motoo‘qchi (tank, desant-shturmchi) batalyonlarning, ayrim vaqtlarda vzvodlarning dushman bilan bevosita yaqinlashmaganida dushmanning o‘t ochish vositalari, pistirmalar va to‘siqlarini aniqlash uchun majburiy tarzda guruhga jo‘natiladi.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 53,
+        q: "Bosqin nimada ifodalanadi?",
+        options: {
+          a: "jangovar harbiy texnika namunalarini qo‘lga kiritish hamda boshqaruv punkti, radio va radiotexnik vositalar hamda boshqa muhim obyektlarni ishdan chiqarish maqsadida hujum qilishida.",
+          b: "dushmanning oldindan belgilangan obyektlarini ishdan chiqarish, yo‘q qilish, asirlar, hujjatlar, qurol-yarog‘ va jangovar harbiy texnika namunalarini qo‘lga kiritish maqsadida RGning nogahon hujum qilishida.",
+          d: "shovqin solmay bajariladigan qidirishdan farqli ravishda, razvedkachilarning harakatlari, qoidaga ko‘ra qisqa qo‘l jangi bilan yakunlanuvchi shiddatli zarbada ifodalanadi.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 54,
+        q: "Tushirish (desantlashtirish) maydonchalarining razvedka rayonlaridan uzoqligi?",
+        options: {
+          a: "10 – 25 km.",
+          b: "15 – 20 km.",
+          d: "5 – 15 km.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 55,
+        q: "Razvedka-qidiruv harakatlari olib borish usullari?",
+        options: {
+          a: "Qidiruv (rayonda qidiruv, parallel qidiruv va qarama-qarshi qidiruv).",
+          b: "Qidiruv (qidiruv-kuzdan kechirish, rayonda qidiruv, parallel qidiruv va qarama-qarshi qidiruv).",
+          d: "Qidiruv (qidiruv-ko‘zdan kechirish, rayonda qidiruv).",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 56,
+        q: "Razvedka-zarba harakatlari olib borish usullari?",
+        options: {
+          a: "pistirma, bosqin, reyd va reyd-shturm harakatlari.",
+          b: "pistirma, reyd va reyd-shturm harakatlari.",
+          d: "pistirma, bosqin, reyd-shturm harakatlari.",
+          e: "pistirma, manyovr, reyd va reyd-shturm harakatlari."
+        }
+      },
+      {
+        id: 57,
+        q: "Razvedka guruhi razvedka imkoniyati?",
+        options: {
+          a: "3 - 4 obyekt yoki 100 kv. km.gacha bo‘lgan maydonni.",
+          b: "5 obyekt yoki 300 kv. km.gacha bo‘lgan maydonni.",
+          d: "1 - 2 obyekt yoki 100 kv. km.gacha bo‘lgan maydonni.",
+          e: "4 obyekt yoki 200 kv. km.gacha bo‘lgan maydonni."
+        }
+      },
+      {
+        id: 58,
+        q: "Tuproq yo‘ldan harakatlanayotgan (kunduzi tekislikda, yozda, km) avtomobil ovozining o‘rtacha eshitilish uzoqligi:",
+        options: {
+          a: "0,5",
+          b: "0,2",
+          d: "0,4",
+          e: "0,3"
+        }
+      },
+      {
+        id: 59,
+        q: "Qo‘shinni boshqa hududga tashlash bu:",
+        options: {
+          a: "razvedka organlari tomonidan dushman ortiga razvedka guruhini (RG) havodan tashlash va razvedka hududiga borishi tashkillashtiriladigan va amalga oshiriladigan kompleks tadbirlar.",
+          b: "dushman ortiga RGni tashlash va ushbu guruh tomonidan obyekt hududida razvedkani, ya’ni rahbariyatga ilk razvedka ma’lumotlarini yuborishgacha bo‘lgan ishlarni tashkillashtirilishi bo‘yicha kompleks tadbirlar.",
+          d: "maxsus razvedka organlari va qism qo‘mondonligi tomonidan dushman ortiga RGni davlat chegarasi yoki front liniyasi orqali tashlash hamda razvedka hududiga borishi tashkillashtiriladigan va amalga oshiriladigan kompleks tadbirlar.",
+          e: "maxsus razvedka tomonidan dushman ortiga RGni yerdan tashlash va razvedka hududiga borishi tashkillashtiriladigan va amalga oshiriladigan kompleks tadbirlar."
+        }
+      },
+      {
+        id: 60,
+        q: "Parol nima degani bu –",
+        options: {
+          a: "razvedkachi (agent) uchun MTRGr komandirining ish tartibi yoki olib boradigan jang harakati.",
+          b: "razvedkachining yuqori turuvchi komandir yoki boshlig‘iga yetkazib boradigan ma’lumoti tushuniladi.",
+          d: "organlari va qism qo‘mondonligi tomonidan dushman ortiga RGni davlat chegarasi yoki front liniyasi orqali tashlash.",
+          e: "razvedkachi (agent) uchun MTRGr komandirining so‘zi (gap, jumla) yoki belgisi va harakati."
+        }
+      },
+      {
+        id: 61,
+        q: "MTRG ning umumiy tayyorgarligi deganda nimani tushunasiz?",
+        options: {
+          a: "O‘R Mudofaa Vazirining yangi o‘quv yili uchun buyrug‘i, QK BSh boshlig‘ining direktivalari, QK BSh RBB boshlig‘ining ko‘rsatmalari, harbiy okrug qo‘shinlari qo‘mondonining buyruqlari va harbiy okrug razvedka boshlig‘ining ko‘rsatmalari asosida jangovar va ma’naviy-ma’rifiy tayyorlanishi.",
+          b: "bu razvedka bo‘linmalari shaxsiy tarkibini O‘R Mudofaa Vazirining yangi o‘quv yili uchun buyrug‘i, QK BSh boshlig‘ining direktivalari, QK BSh RBB boshlig‘ining ko‘rsatmalari va harbiy okrug qo‘shinlari qo‘mondonining buyruqlari asosida jangovar va ma’naviy-ma’rifiy tayyorlanishi.",
+          d: "bu razvedka bo‘linmalarini aniq jangovar vazifalarga tayyorlash maqsadida, QK BSh boshlig‘ining buyrug‘i, QK BSh RBB boshlig‘ining ko‘rsatmalari, harbiy okrug qo‘shinlari qo‘mondonining buyruqlari va harbiy okrug razvedka boshlig‘ining ko‘rsatmalari asosida jangovar va ma’naviy-ma’rifiy tayyorlanishi.",
+          e: "bu razvedka bo‘linmalarini O‘R Mudofaa Vazirining yangi o‘quv yili uchun buyrug‘i, QK BSh boshlig‘ining direktivalari, QK BSh RBB boshlig‘ining ko‘rsatmalari va harbiy okrug qo‘shinlari qo‘mondonining buyruqlari va harbiy okrug razvedka boshlig‘ining ko‘rsatmalari asosida jangovar va ma’naviy-ma’rifiy tayyorlanishi."
+        }
+      },
+      {
+        id: 62,
+        q: "Katta kuzatuvchi vazifalar qo‘yish vaqtida kuzatuv postida nimalarni ko‘rsatadi?",
+        options: {
+          a: "sektor (chiziq), kuzatuv hududi yoki obyektini; kuzatuv vazifalari va nimaga asosiy e’tiborni qaratish kerakligini; razvedka natijalarini doklad qilish tartibini.",
+          b: "orientirlarni (kerak bo‘lganida kodlangan joy predmetlari); sektor (chiziq), kuzatuv hududi yoki obyektini; kuzatuv vazifalari va nimaga asosiy e’tiborni qaratish kerakligini; razvedka natijalarini doklad qilish tartibini.",
+          d: "orientirlarni; dushman haqida ma’lumotni; kuzatuv (yo‘lagi) chizig‘i; nimaga asosiy e’tiborni qaratish kerakligini; razvedka natijalarini doklad qilish tartibini.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 63,
+        q: "MTRGr ni boshqa hududga o‘tkazishni amalga oshirishga javobgar mansabdor shaxslar?",
+        options: {
+          a: "razvedka guruhi komandiri, operativ ofitser.",
+          b: "maxsus razvedka tezkor ofitseri, chegara qo‘shinlari razvedka tezkor ofitseri.",
+          d: "razvedka guruhi komandiri, maxsus razvedka tezkor ofitseri, chegara qo‘shinlari razvedka tezkor ofitseri.",
+          e: "razvedka guruhi kattasi va qism komandiri."
+        }
+      },
+      {
+        id: 64,
+        q: "Olib chiqish bu –",
+        options: {
+          a: "juda keng tushuncha bo‘lib, o‘z ichiga RGni tashlash va ushbu guruh tomonidan obyekt hududida razvedkani, ya’ni rahbariyatga ilk razvedka ma’lumotlarini yuborishgacha bo‘lgan ishlarni tashkillashtirilishi bo‘yicha kompleks tadbirlarni oladi.",
+          b: "RGni evakuatsiya qilish va ushbu guruh tomonidan obyekt hududida razvedkani, ya’ni rahbariyatga razvedka ma’lumotlarini yuborishgacha bo‘lgan ishlarni tashkillashtirilishi bo‘yicha kompleks tadbirlarni oladi.",
+          d: "maxsus razvedka organlari va qism qo‘mondonligi tomonidan dushman ortiga davlat chegarasi yoki front liniyasi orqali tashlash, razvedka hududiga borishi tashkillashtiriladigan kompleks tadbirlarni oladi.",
+          e: "RGni evakuatsiya qilish va radiotelefonisti tomonidan hududda razvedkani, ya’ni razvedka ma’lumotlarini yuborishgacha bo‘lgan ishlarni tashkillashtirilishi bo‘yicha kompleks tadbirlarni oladi."
+        }
+      },
+      {
+        id: 65,
+        q: "Joylashishiga ko‘ra tayniklar bo‘linadi –",
+        options: {
+          a: "statsionarli, tashuvchi, harakatlanuvchi.",
+          b: "statsionarli, tashuvchi, manzilga boruvchi.",
+          d: "yetkazib beriluvchi, tashuvchi, harakatlanuvchi.",
+          e: "yerga ko‘miluvchi, tashuvchi, harakatlanuvchi."
+        }
+      },
+      {
+        id: 66,
+        q: "Razvedka obyektlari bu –",
+        options: {
+          a: "dushmanning bo‘linmalari, uning injenerlik inshootlari, harbiy ahamiyatga molik mahalliy predmetlar.",
+          b: "dushmanning bo‘linmalari.",
+          d: "harbiy ahamiyatga molik mahalliy predmetlar.",
+          e: "harbiy ahamiyatga molik injenerlik inshootlari va mahalliy predmetlar."
+        }
+      },
+      {
+        id: 67,
+        q: "Hududda orientir olish bu –",
+        options: {
+          a: "yer yuzi tomonlari yo‘nalishlarini topish (shimol, janub, sharq va g‘arb) va o‘zining joylashgan joyini aniqlash.",
+          b: "yer yuzi tomonlari yo‘nalishlarini topish (shimol, janub, sharq va g‘arb).",
+          d: "o‘zining joylashgan joyini aniqlash.",
+          e: "tunda yoki yomon ob-havo sharoitida karta bo‘yicha yer yuzi tomonlari yo‘nalishlarini topish (shimol, janub, sharq va g‘arb)."
+        }
+      },
+      {
+        id: 68,
+        q: "Maxsus tadbirlarni o‘tkazish uslubi qaysi harakatlarga bog‘liq?",
+        options: {
+          a: "havodan hujum, pistirma, qidiruv, qo‘poruvchilik harakatlari.",
+          b: "bosqin, pistirma, diversiya harakatlari.",
+          d: "pistirma, qidiruv, qo‘poruvchilik harakatlari.",
+          e: "havodan hujum, qidiruv, qo‘poruvchilik harakatlari."
+        }
+      },
+      {
+        id: 69,
+        q: "Legallashtirish (Legalizatsiya) bu –",
+        options: {
+          a: "razvedka faoliyatini ishonchli niqoblash, obyektga yo‘l ochish, vazifani bajarish, kun kechirish manbaasini va dushman hududidagi rayonida turishini ta’minlash.",
+          b: "agentura uslubi orqali dushman to‘g‘risida razvedka ma’lumotlarini to‘plashning asosiy usullari.",
+          d: "legallashtirish tadbirlarning ko‘lamidan, dushman hududida faoliyat yuritish muddati, vazifani bajarish.",
+          e: "legallashtirish tushunchasi vazifani bajarish davrida razvedkachilarni dushman hududida faoliyat olib borishni va doimiy turishini qonun bilan rasmiylashtirish."
+        }
+      },
+      {
+        id: 70,
+        q: "Yuqori aniqlikka ega qurollar bu –",
+        options: {
+          a: "dushmanga talafot yetkazadigan eng samarali vosita bo‘lib odatda birinchi bor qo‘llanilishi (uchirilishi) bilan nishonga shikast yetkazishga qodir boshqariladigan (parvoz yo‘nalishiga tuzatishlar kiritiladigan) yoki o‘zini o‘zi nishonga yo‘naltiradigan raketa va o‘q-dori qo‘llaniladigan (shu jumladan, robotlashtirilgan) qurol-aslaha komplekslari (tizimlari), ushbu qurol jumlasiga kiradi.",
+          b: "parvoz yo‘nalishiga tuzatishlar kiritiladigan yoki o‘zini o‘zi nishonga yo‘naltiradigan raketa va o‘q-dori qo‘llaniladigan qurol-aslaha komplekslari (tizimlari), ushbu qurol jumlasiga kiradi.",
+          d: "o‘t ochish vositalari, qurol-aslaha va texnikasiga talafot yetkazish uchun mo‘ljallangan barcha tur qurollar.",
+          e: "barcha javoblar to‘g‘ri."
+        }
+      },
+      {
+        id: 71,
+        q: "Qo‘riqlov otryadiga javobgarlik zonasi qanchagacha tayinlanadi?",
+        options: {
+          a: "front bo‘ylab 10-15 km ichkariga 6-10 km gacha.",
+          b: "front bo‘ylab 10-15 km gacha ichkariga 6-8 km gacha.",
+          d: "front bo‘ylab 15-20 km gacha ichkariga 5-6 km gacha.",
+          e: "front bo‘ylab 20-25 km gacha ichkariga 10-15 km gacha."
+        }
+      },
+      {
+        id: 72,
+        q: "Dozor guruhlari qanday uzoqlikda harakatlanadi?",
+        options: {
+          a: "3 kmgacha uzoqlikda.",
+          b: "3-5 kmgacha uzoqlikda.",
+          d: "bir-birini o‘t ochish bilan qo‘llab-quvvatlash va kuzatishni ta’minlaydigan uzoqlikda.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 73,
+        q: "RGning dushman ortida harakatlanishi qanday maqsadlarda amalga oshiriladi?",
+        options: {
+          a: "desantlashtirish maydonchasiga va jangovar qo‘llash rayoniga chiqish; qo‘yilgan vazifalarni bajarish; yig‘in punktiga hamma tomondan hujum qilayotgan qo‘shinlar bilan birlashish.",
+          b: "razvedka obyektiga chiqish; yangi qo‘yilgan vazifalarni bajarish; ta’qib qilayotgan dushmandan uzoqlashish; RGni dushman qurshovidan olib chiqish; oldindan hujum qilayotgan qo‘shinlar bilan birlashish.",
+          d: "razvedka rayoniga chiqish; ta’qib qilayotgan dushmandan uzoqlashish; RGni dushman qurshovidan olib chiqish; hamma tomondan hujum qilayotgan qo‘shinlar bilan birlashish.",
+          e: "to‘g‘ri javoblar yo‘q."
+        }
+      },
+      {
+        id: 74,
+        q: "Strategik razvedka nima?",
+        options: {
+          a: "operatsiyalarga tayyorgarlik ko‘rish va o‘tkazish uchun kerakli razvedka ma’lumotlarini yig‘ish maqsadida o‘tkaziladi.",
+          b: "harbiy razvedkaning asosiy qismlaridan biri bo‘lib, u kuch va vositalarning alohida xususiyatlarini hisobga olib razvedka ma’lumotlarni to‘plash bilan faoliyat ko‘rsatadi.",
+          d: "strategik operatsiyalar tayyorlash va olib borishga, davlatni himoya qilish hamda urushga tayyorgarlik ko‘rish maqsadida razvedka ma’lumotlarini aniqlash, tahlil qilish va qo‘llash.",
+          e: "strategik operatsiyalar tayyorlash va operatsiyalarga tayyorgarlik ko‘rish va o‘tkazish uchun kerakli razvedka ma’lumotlarini yig‘ish maqsadida o‘tkaziladi."
+        }
+      },
+      {
+        id: 75,
+        q: "Ko‘rish vositalarisiz tankni qancha masofada ko‘rish mumkin?",
+        options: {
+          a: "1300 m.",
+          b: "900 m.",
+          d: "1000 m.",
+          e: "1200 m."
+        }
+      },
+      {
+        id: 76,
+        q: "Razvedka obyekti bo‘yicha ma’lumotlarda qanday ma’lumotlar bo‘lishi shart?",
+        options: {
+          a: "qo‘lga kiritish vaqti va ma’lumot olish manbasi; obyektning (turi) nomlanishi; obyektning o‘lchamlari; obyektning markazi koordinati yoki uning asosiy elementlari (kolonnalar uchun – kolonnaning boshi koordinatasi); faoliyati xarakteri, harakatlanish yo‘nalishi, himoyalanganlik darajasi.",
+          b: "qo‘lga kiritish vaqti, obyekt markazi koordinatlari yoki asosiy elementlari (kolonnalar uchun – kolonnaning boshi koordinatasi); faoliyati xarakteri, harakatlanish yo‘nalishi, himoyalanganlik darajasi.",
+          d: "qo‘lga kiritish vaqti va ma’lumot olish manbasi; obyektning (turi) nomlanishi; obyektning o‘lchamlari; obyekt markazining koordinatalari.",
+          e: "qo‘lga kiritish vaqti va ma’lumot olish manbasi."
+        }
+      },
+      {
+        id: 77,
+        q: "RJ-26A ning mo‘ljallanishi.",
+        options: {
+          a: "u asosan komandir, snayper, kuzatuvchilar uchun muhim nishonlarni aniqlash, ya’ni turgan samolyotlar, start maydonidagi raketalar, radiolokator, o‘q-dori omborlari va boshqa nishonlarni aniqlash va kuzatishda foydalaniladi.",
+          b: "ko‘p funksionalli binokldan (keyingi o‘rinlarda – binokl) kunning har qanday vaqti va ob-havo sharoitlarida jang maydonini kuzatish, dushmanni aniqlash ya’ni, uning yo‘nalishini va ungacha bo‘lgan masofani aniqlash uchun mo‘ljallangan razvedka vositasi sifatida foydalaniladi.",
+          d: "Optik va elektron muhandislikda qayta ko‘rib chiqilgan yondashuvlar uzoq masofalarda masofali o‘lchov olishga imkon beradi, ob-havo sharoitida kengroq ishonchlilik.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 78,
+        q: "Harbiy razvedka qanday tarkibiy qismlarga bo‘linadi?",
+        options: {
+          a: "strategik, tezkor, taktik.",
+          b: "yerdagi, havodagi.",
+          d: "stratosferaga oid, kosmik, agentura.",
+          e: "barcha javoblar to‘g‘ri emas."
+        }
+      },
+      {
+        id: 79,
+        q: "Hamkorlik qayerlarda va qanday tashkillashtiriladi?",
+        options: {
+          a: "joyda (ko‘z ko‘rish masofasigacha), xaritada va joy maketida (jangovar vazifani butun chuqurligi bo‘yicha) tashkillashtiriladi.",
+          b: "yerda va havoda (ko‘z ko‘rish masofasigacha), xaritada va joy maketida (jangovar vazifani butun chuqurligi bo‘yicha) tashkillashtiriladi.",
+          d: "joyda (ko‘z ko‘rish masofasigacha), plakatda va joy maketida (jangovar vazifani butun chuqurligi bo‘yicha) tashkillashtiriladi.",
+          e: "elektron xaritada tashkillashtiriladi."
+        }
+      },
+      {
+        id: 80,
+        q: "Batalyon joyda joylashuvda qancha maydonni egallaydi?",
+        options: {
+          a: "10 kv km gacha.",
+          b: "12 kv km.",
+          d: "8 kv km.",
+          e: "15 kv km."
+        }
+      },
+      {
+        id: 81,
+        q: "Maxfiy qancha uzoqlikda joylashtiriladi?",
+        options: {
+          a: "batalyon joylashgan joyidan 500 metrgacha.",
+          b: "vzvod joylashgan joyidan 300 metrgacha.",
+          d: "batalyon joylashgan joyidan 400 metrgacha.",
+          e: "guruh joylashgan joyidan 200 metrgacha."
+        }
+      },
+      {
+        id: 82,
+        q: "O‘t ochish nima?",
+        options: {
+          a: "dushmanni turli xil qurollar bilan mag‘lub etish. U dushmanni yo‘q qilish va holsizlantirish maqsadida olib boriladi. O‘t ochishning bir joyga qaratilgan, ko‘pqatlamli va ko‘pqavatli turlari mavjud.",
+          b: "dushmanni turli xil qurollardan o‘q uzib mag‘lub etish. U dushmanni yo‘q qilish, bostirish va holsizlantirish yoki uning obyektlarini yakson etish vazifasi bilan olib boriladi. O‘t ochish turiga ko‘ra u – alohida mo‘ljalga va bir joyga qaratilgan, yopirilgan, to‘siqli, ko‘pqatlamli va ko‘pqavatli bo‘ladi.",
+          d: "dushmanni turli xil qurollardan o‘q uzib yo‘q qilish. U dushmanni yo‘q qilish, bostirish va holsizlantirish yoki uning obyektlarini yakson etish maqsadida olib boriladi. O‘t ochish turiga ko‘ra u – yakka mo‘ljalga va bir joyga qaratilgan, yopirilgan, to‘siqli, ko‘pqatlamli va ko‘pqavatli bo‘ladi.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 83,
+        q: "Bo‘linmalar bilan manyovr qilish turlari?",
+        options: {
+          a: "dushmanga qanotdan zarba berish, asosiy kuchlar bilan front bo‘ylab aylanib o‘tish, orqa tomondan zarba berish, jangovar tartib oralig‘idan o‘t ochish, aylanib o‘tish va vaqtni tejash.",
+          b: "dushman qo‘shinlarini ommaviy o‘q otishini bartaraf qilish, aylanib o‘tib oraliq ochiq masofadan zarba berish, qanotlardan o‘tish, dushmanning jangovar tartibining ichkarisiga tezkorlik bilan harakatlanish.",
+          d: "qanotlardan o‘tish, aylanib o‘tish, chekinish-manyovr qilish.",
+          e: "dushman qo‘shinlarini ommaviy o‘q otishini bartaraf qilish, aylanib o‘tib oraliq ochiq masofadan zarba berish."
+        }
+      },
+      {
+        id: 84,
+        q: "Jang ta’minoti nima?",
+        options: {
+          a: "jang ta’minoti – bu bo‘linmalarda yuksak jangovar shaylik holatini saqlashga, ularning uyushqoqlik bilan va o‘z vaqtida jangga kirishi hamda uni muvaffaqiyatli olib borishiga, shuningdek, dushmanning qo‘qqisdan...",
+          b: "jang ta’minoti – bu bo‘linmalarda yuksak jangovar shaylik holatini saqlashga, ularning uyushqoqlik bilan va o‘z vaqtida jangga kirishi hamda uni muvaffaqiyatli olib borishiga, shuningdek, dushmanning qo‘qqisdan hujum qilishiga yo‘l qo‘ymaslik va uni oldini olish, uning bo‘linmalarga qarata beradigan zarbalari samaradorligini kamaytirishga yo‘naltirilgan tadbirlar tizimidir.",
+          d: "jang ta’minoti – bu bo‘linmalarda yuksak jangovar shaylik holatini saqlashga, ularning uyushqoqlik bilan va o‘z vaqtida jangga kirishi hamda uni muvaffaqiyatli olib borishiga, shuningdek, bo‘linmalarga qarata beradigan zarbalari samaradorligini kamaytirishga yo‘naltirilgan tadbirlar tizimidir.",
+          e: "jang ta’minoti – bu bo‘linmalarda yuksak jangovar shaylik holatini saqlashga, ularning uyushqoqlik bilan va o‘z vaqtida jangga kirishi hamda uni muvaffaqiyatli olib borishiga, shuningdek, dushmanning hujum qilishiga yo‘l qo‘ymaslik va uni oldini olish tadbirlar tizimidir."
+        }
+      },
+      {
+        id: 85,
+        q: "Hujum nima maqsadda amalga oshiriladi?",
+        options: {
+          a: "dushmanni to‘la tor-mor etish va mintaqaning muhim hududlarini egallash uchun amalga oshiriladi.",
+          b: "dushmanni to‘la tor-mor etish va mintaqaning muhim hududlari (chegara, obyektlari)ni egallash uchun amalga oshiriladi. Hujumning turlariga ro‘paradan hujum, ta’qib qilish va reyd harakatlari kiradi.",
+          d: "dushmanni to‘la yo‘q qilish va mintaqaning muhim hududlari (chegara, obyektlari)ni egallash uchun amalga oshiriladi. Hujumning turlariga ro‘paradan hujum, ta’qib qilish va reyd harakatlari kiradi.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 86,
+        q: "Hamkorlik tashkil qilish savollari:",
+        options: {
+          a: "vazifalar bo‘yicha, yo‘nalish (rayon, hudud) bo‘yicha, vaqt bo‘yicha va marralar bo‘yicha.",
+          b: "vazifalar bo‘yicha, zonalar bo‘yicha, vaqt bo‘yicha va marralar bo‘yicha.",
+          d: "uchastkalar bo‘yicha, yo‘nalish (rayon, hudud) bo‘yicha, vaqt bo‘yicha va marralar bo‘yicha.",
+          e: "barcha javoblar to‘g‘ri."
+        }
+      },
+      {
+        id: 87,
+        q: "Qo‘shimcha yig‘in joyi bu –",
+        options: {
+          a: "tezkor ofitser tomonidan ifodalangan orientirlar yonida va qandaydir sabablar tufayli adashib qolgan, pistirmaga va asirga tushib qolgan shaxsiy tarkibning kelishi uchun oldindan belgilangan joy.",
+          b: "aniq ifodalangan orientirlar yonida va qandaydir sabablar tufayli asosiy yig‘in punktiga chiqa olmagan razvedkachilarning yig‘ilishi uchun oldindan belgilangan joy.",
+          d: "guruh komandiri tomonidan ifodalangan orientirlar yonida va u tomonidan belgilangan vaqtda qo‘yilgan vazifalarni bajarib bo‘lgach shaxsiy tarkibning kelishi uchun oldindan belgilangan joy.",
+          e: "guruh komandiri tomonidan ifodalangan orientirlar yonida va u tomonidan belgilangan vaqtda bazadan chiqilgandan va desant tashlanganidan so‘ng razvedkachilarning kelishi uchun oldindan belgilangan joy."
+        }
+      },
+      {
+        id: 88,
+        q: "JRD (jangovar razvedka dozori) qanday masofada harakatlanadi?",
+        options: {
+          a: "Odatda JRD jang vaqtida kuzatuvni va o‘t ochishni ta’minlovchi masofada harakatlanadi, dushman bilan bevosita yaqinlashmaganida esa – 20 km gacha.",
+          b: "Odatda JRD jang vaqtida kuzatuvni va o‘t ochishni ta’minlovchi masofada harakatlanadi, dushman bilan bevosita yaqinlashmaganida esa – 10 km gacha.",
+          d: "Odatda JRD jang vaqtida kuzatuvni va o‘t ochishni ta’minlovchi masofada harakatlanadi, dushman bilan bevosita yaqinlashmaganida esa – 30 km gacha.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 89,
+        q: "RGning umumiy tayyorgarligi deganda nimani tushunasiz?",
+        options: {
+          a: "bu razvedka bo‘linmalarini aniq jangovar vazifalarga tayyorlash maqsadida, harbiy okrug qo‘shinlari qo‘mondonining buyruqlari va harbiy okrug razvedka boshlig‘ining ko‘rsatmalari asosida jangovar va ma’naviy-ma’rifiy tayyorlanishi.",
+          b: "bu razvedka bo‘linmalari shaxsiy tarkibini O‘R Mudofaa Vazirining yangi o‘quv yili uchun buyrug‘i, QK BSh boshlig‘ining direktivalari, buyruqlari asosida jangovar va ma’naviy-ma’rifiy tayyorlanishi.",
+          d: "bu razvedka bo‘linmalarini O‘R Mudofaa Vazirining yangi o‘quv yili uchun buyrug‘i, QK BSh boshlig‘ining direktivalari, QK BSh RBB boshlig‘ining ko‘rsatmalari va harbiy okrug qo‘shinlari qo‘mondonining buyruqlari va harbiy okrug razvedka boshlig‘ining ko‘rsatmalari asosida jangovar va ma’naviy-ma’rifiy tayyorlanishi.",
+          e: "barcha javoblar to‘g‘ri."
+        }
+      },
+      {
+        id: 90,
+        q: "Razvedka hududi bu –",
+        options: {
+          a: "razvedka ma’lumotlarini topish maqsadida razvedka bo‘linmalari tomonidan qidiruv orqali razvedkani olib borishi uchun mo‘ljallangan hududning muayyan joyi.",
+          b: "razvedka ma’lumotlarini topish (tasdiqlash, rad etish, aniqlashtirish) maqsadida razvedka bo‘linmalari harakat olib borishi uchun mo‘ljallangan hududning (havo bo‘shlig‘i bilan tutashgan) muayyan joyi.",
+          d: "dushman obyektini topish maqsadida razvedka bo‘linmalarining qidiruv olib borishi uchun mo‘ljallangan hududning muayyan joyi.",
+          e: "avval o‘rganilgan dushman obyektini fosh etish (tasdiqlash, rad etish, aniqlashtirish) maqsadida razvedka bo‘linmalarining qidiruv olib borishi uchun mo‘ljallangan hududning muayyan joyi."
+        }
+      },
+      {
+        id: 91,
+        q: "Qo‘shinni boshqa hududga tashlash (Perebroska) bu —",
+        options: {
+          a: "razvedka organlari tomonidan dushman ortiga razvedka guruhini (RG) havodan tashlash va razvedka hududiga borishi tashkillashtiriladigan va amalga oshiriladigan kompleks tadbirlar.",
+          b: "dushman ortiga RGni tashlash va ushbu guruh tomonidan obyekt hududida razvedkani, ya’ni rahbariyatga ilk razvedka ma’lumotlarini yuborishgacha bo‘lgan ishlarni tashkillashtirilishi bo‘yicha kompleks tadbirlar.",
+          d: "maxsus razvedka organlari va qism qo‘mondonligi tomonidan dushman ortiga RGni davlat chegarasi yoki front liniyasi orqali tashlash hamda razvedka hududiga borishi tashkillashtiriladigan va amalga oshiriladigan kompleks tadbirlar.",
+          e: "maxsus razvedka tomonidan dushman ortiga RGni yerdan tashlash va razvedka hududiga borishi tashkillashtiriladigan va amalga oshiriladigan kompleks tadbirlar."
+        }
+      },
+      {
+        id: 92,
+        q: "RGning bazada joylashganda xavfsizligini ta’minlash choralariga nimalar kiradi?",
+        options: {
+          a: "o‘zi uchun razvedka; qorovullik qo‘riqlanishini tashkillashtirish; sekretlarni joylashtirish; bazaning injenerlik jihozlanishi; maskirovka.",
+          b: "o‘zi o‘zi razvedka qilish; bazaning bevosita qo‘riqlanishini tashkillashtirish; bazaning injenerlik jihozlanishi; maskirovka; bazaning yashovchanligini ta’minlash.",
+          d: "o‘zi uchun razvedka; bazaga kirish va chiqishni va uning qorovullik qo‘riqlanishini tashkillashtirish; bazaning injenerlik jihozlanishi.",
+          e: "o‘zi uchun razvedka; bazaga kirish va chiqishni va uning qorovullik qo‘riqlanishini tashkillashtirish; bazaning injenerlik jihozlanishi; tashkillashtirish."
+        }
+      },
+      {
+        id: 93,
+        q: "Manyovr turlari – bular?",
+        options: {
+          a: "uyushqoqlik bilan ko‘chib o‘tishi, shuningdek, dushmanga yanada samarali talafot yetkazish uchun zarbalar.",
+          b: "zaruriy turkumini yaratish maqsadida jang davomida bir joydan boshqa joyga uyushqoqlik bilan ko‘chib o‘tishi.",
+          d: "samarali talafot yetkazish uchun zarbalar va o‘t ochish amallarini bir joydan boshqa joyga ko‘chirish.",
+          e: "o‘rab olish, aylanib o‘tish, chekinish hamda zarbalar va o‘t ochish amallari bilan o‘tkaziladigan manyovr kiradi."
+        }
+      },
+      {
+        id: 94,
+        q: "Razvedka – bu",
+        options: {
+          a: "Ta’minotning bir ko‘rinishi. Jang olib borish va tayyorlash uchun kerakli bo‘lgan hudud va dushman to‘g‘risidagi ma’lumotlarga ega bo‘lish maqsadida o‘tkaziladigan tadbirlar majmuini oladi.",
+          b: "muvaffaqiyatli jang olib borish va tayyorlash uchun kerakli bo‘lgan hudud va dushman to‘g‘risidagi ma’lumotlarga ega bo‘lish maqsadida o‘tkaziladigan tadbirlar majmuini oladi.",
+          d: "Jangovar ta’minotning asosiy turi bo‘lib, u komandir va shtab faoliyatida dushman hamda jangovar harakatlar olib borish lozim bo‘lgan rayondagi joy haqida ma’lumotlarni qo‘lga kiritish maqsadida vaziyatning har qanday sharoitlarida olib boriladi.",
+          e: "barcha javoblar to‘liq emas."
+        }
+      },
+      {
+        id: 95,
+        q: "Razvedka «kuch va vositalari» nimalar?",
+        options: {
+          a: "bu bo‘linma o‘z ichiga shaxsiy tarkib, vositalar – jangovar texnika, priborlar, anjomlar, shuningdek ular yordamida shaxsiy tarkib razvedka vazifasini bajaradigan barcha vositalar.",
+          b: "bu bo‘linma, shaxsiy tarkibni o‘z ichiga oluvchi.",
+          d: "bu bo‘linma, jangovar texnika, priborlar, anjomlar, shuningdek ular yordamida shaxsiy tarkib razvedka vazifasini bajaradigan barcha vositalar.",
+          e: "barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 96,
+        q: "So‘zlashuv tovushining o‘rtacha eshitilish uzoqligi (kunduzi tekislikda, yozda, km):",
+        options: {
+          a: "0,1-0,2",
+          b: "0,4-0,5",
+          d: "0,5",
+          e: "0,3-0,7"
+        }
+      },
+      {
+        id: 97,
+        q: "Jangga ta’rif bering?",
+        options: {
+          a: "qo‘shinlar tomonidan amalga oshiriladigan taktik harakatlarning asosiy shakli bo‘lib, cheklangan hudud va qisqa davr mobaynida uyushgan tarzda, zarbalarning maqsadi, vaqti va joyi, qo‘shilma, harbiy qism va bo‘linmalarning o‘t ochish va manyovrini muvofiqlashtirgan holda dushmanni yo‘q qilish (tor-mor keltirish), uning zarbasini qaytarish va shu kabi boshqa vazifalarni bajarish maqsadida amalga oshiriladigan qurolli to‘qnashuvdir.",
+          b: "taktik harakatining asosiy shakli bo‘lib, qo‘shilma, qism va bo‘linmalarning belgilangan hududda, qisqa vaqt davomida dushmanni yo‘q qilish, uning zarbalarini qaytarish hamda boshqa vazifalarni bajarish uchun maqsad, joy va vaqt bo‘yicha tashkillashtirilgan va kelishilgan zarbalar, o‘t ochishlar va manyovrlari majmuasidir.",
+          d: "harbiy harakatlar asosiy turi bo‘lib, belgilangan hududda, qisqa vaqt davomida dushmanni yo‘q qilish hamda boshqa vazifalarni bajarish uchun o‘tkaziladi. Umumqo‘shin va havo jangi bo‘lishi mumkin.",
+          e: "Barcha javoblar noto‘g‘ri."
+        }
+      },
+      {
+        id: 98,
+        q: "Xufya – bu?",
+        options: {
+          a: "Biron-bir materialni maxfiy saqlash, uzatish va transportirovka qilish uchun mo‘ljallangan, kerak paytda oldindan jihozlangan joy yoki predmet.",
+          b: "Biron-bir materialni maxfiy saqlash, uzatish va transportirovka qilish uchun mo‘ljallangan hamda jihozlangan yaxshilab niqoblangan joy yoki predmet.",
+          d: "Biron-bir materialni maxfiy saqlash va transportirovka qilish uchun mo‘ljallangan, kerak paytda oldindan jihozlangan yaxshilab niqoblangan joy yoki predmet.",
+          e: "Biron-bir materialni maxfiy saqlash va transportirovka qilish uchun mo‘ljallangan, kerak paytda oldindan jihozlangan yaxshilab niqoblangan joy yoki predmet."
+        }
+      },
+      {
+        id: 99,
+        q: "O‘t ochish nima?",
+        options: {
+          a: "dushmanni yo‘q qilish va holsizlantirish maqsadida olib boriladi. O‘t ochishning bir joyga qaratilgan, ko‘pqatlamli va ko‘pqavatli turlari mavjud.",
+          b: "qurol-yarog‘ning barcha turlaridan o‘t ochib, dushmanga talafot yetkazishdir. Ushbu amal dushmanni yakson qilish, yanchib tashlash, holdan toydirish yoki uning obyektlariga shikast yetkazish maqsadida olib boriladi.",
+          d: "yakka mo‘ljalga va bir joyga qaratilgan, yopirilgan, to‘siqli, ko‘pqatlamli va ko‘pqavatli bo‘ladi.",
+          e: "barcha javoblar to‘g‘ri."
+        }
+      },
+      {
+        id: 100,
+        q: "Vzvod qidiruv frontining kattaligi?",
+        options: {
+          a: "yopiq joyda – 800 metrgacha, ochiq joyda – 1200 metrgacha.",
+          b: "yopiq joyda – 600 metrgacha, ochiq joyda – 900 metrgacha.",
+          d: "yopiq joyda – 500 metrgacha, ochiq joyda – 1000 metrgacha.",
+          e: "yopiq joyda – 400 metrgacha, ochiq joyda – 800 metrgacha."
+        }
+      }
+    ];
+
+    // State
+    let userAnswers = {}; // { [questionId]: 'a' | 'b' | 'd' | 'e' }
+    let correctCount = 0;
+    let wrongCount = 0;
+    const totalQuestions = QUESTIONS.length;
+
+    // DOM Elements
+    const container = document.getElementById('questions-container');
+    const statAnsweredEl = document.getElementById('stat-answered');
+    const statCorrectEl = document.getElementById('stat-correct');
+    const statWrongEl = document.getElementById('stat-wrong');
+    const progressBarEl = document.getElementById('progress-bar');
+
+    const resultModal = document.getElementById('result-modal');
+    const resultPercentEl = document.getElementById('result-percent');
+    const resultGradeBadgeEl = document.getElementById('result-grade-badge');
+    const resultTotalEl = document.getElementById('result-total');
+    const resultCorrectEl = document.getElementById('result-correct');
+    const resultWrongEl = document.getElementById('result-wrong');
+    const resultUnansweredNoteEl = document.getElementById('result-unanswered-note');
+
+    // Render all 100 questions
+    function renderQuiz() {
+      container.innerHTML = '';
+
+      QUESTIONS.forEach((item) => {
+        const card = document.createElement('section');
+        card.id = `question-card-${item.id}`;
+        card.className = 'bg-white rounded-2xl border border-tactical-200 shadow-sm p-5 sm:p-6 transition-all';
+
+        // Question Header
+        const header = document.createElement('div');
+        header.className = 'flex items-start gap-3 mb-4';
+        header.innerHTML = `
+          <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-800 text-white font-bold text-sm flex items-center justify-center shadow-sm">
+            ${item.id}
+          </span>
+          <h3 class="text-base sm:text-lg font-semibold text-slate-900 leading-snug pt-1">
+            ${item.q}
+          </h3>
+        `;
+        card.appendChild(header);
+
+        // Options List
+        const optionsList = document.createElement('div');
+        optionsList.className = 'space-y-2.5';
+
+        const keys = ['a', 'b', 'd', 'e'];
+        keys.forEach((key) => {
+          if (!item.options[key]) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.qid = item.id;
+          btn.dataset.opt = key;
+          btn.className =
+            'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-tactical-50 hover:border-tactical-400 transition-all duration-150 flex items-start gap-3 cursor-pointer';
+
+          btn.innerHTML = `
+            <span class="opt-letter shrink-0 w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-xs uppercase flex items-center justify-center mt-0.5 transition-colors">
+              ${key}
+            </span>
+            <span class="opt-text text-sm sm:text-[15px] text-slate-700 leading-relaxed flex-1">
+              ${item.options[key]}
+            </span>
+            <span class="opt-icon shrink-0 ml-1 mt-0.5 hidden"></span>
+          `;
+
+          btn.addEventListener('click', () => handleSelect(item.id, key));
+          optionsList.appendChild(btn);
+        });
+
+        card.appendChild(optionsList);
+        container.appendChild(card);
+      });
+    }
+
+    // Handle option selection
+    function handleSelect(qid, selectedKey) {
+      // Lock question if already answered
+      if (userAnswers[qid] !== undefined) return;
+
+      userAnswers[qid] = selectedKey;
+      const correctKey = ANSWER_KEY[qid];
+      const isCorrect = selectedKey === correctKey;
+
+      if (isCorrect) {
+        correctCount++;
+      } else {
+        wrongCount++;
+      }
+
+      // Update UI for this question card
+      const card = document.getElementById(`question-card-${qid}`);
+      const buttons = card.querySelectorAll('.option-btn');
+
+      buttons.forEach((btn) => {
+        const opt = btn.dataset.opt;
+        const letterEl = btn.querySelector('.opt-letter');
+        const textEl = btn.querySelector('.opt-text');
+        const iconEl = btn.querySelector('.opt-icon');
+
+        // Disable further clicks
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-tactical-50', 'hover:border-tactical-400', 'cursor-pointer');
+        btn.classList.add('cursor-default');
+
+        if (opt === selectedKey && isCorrect) {
+          // User selected correct answer -> GREEN
+          btn.className =
+            'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 transition-all flex items-start gap-3 cursor-default shadow-sm';
+          letterEl.className =
+            'opt-letter shrink-0 w-7 h-7 rounded-lg bg-emerald-600 border border-emerald-600 text-white font-bold text-xs uppercase flex items-center justify-center mt-0.5';
+          textEl.className = 'opt-text text-sm sm:text-[15px] text-emerald-950 font-medium leading-relaxed flex-1';
+          iconEl.classList.remove('hidden');
+          iconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>`;
+        } else if (opt === selectedKey && !isCorrect) {
+          // User selected wrong answer -> RED
+          btn.className =
+            'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-rose-500 bg-rose-50 transition-all flex items-start gap-3 cursor-default shadow-sm';
+          letterEl.className =
+            'opt-letter shrink-0 w-7 h-7 rounded-lg bg-rose-600 border border-rose-600 text-white font-bold text-xs uppercase flex items-center justify-center mt-0.5';
+          textEl.className = 'opt-text text-sm sm:text-[15px] text-rose-950 font-medium leading-relaxed flex-1';
+          iconEl.classList.remove('hidden');
+          iconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>`;
+        } else if (opt === correctKey && !isCorrect) {
+          // Highlight the actual correct answer in GREEN
+          btn.className =
+            'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 transition-all flex items-start gap-3 cursor-default';
+          letterEl.className =
+            'opt-letter shrink-0 w-7 h-7 rounded-lg bg-emerald-600 border border-emerald-600 text-white font-bold text-xs uppercase flex items-center justify-center mt-0.5';
+          textEl.className = 'opt-text text-sm sm:text-[15px] text-emerald-950 font-medium leading-relaxed flex-1';
+          iconEl.classList.remove('hidden');
+          iconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>`;
+        } else {
+          // Mute other unselected options
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      updateHeaderStats();
+
+      // Automatically open results modal when all 100 questions are answered
+      if (Object.keys(userAnswers).length === totalQuestions) {
+        setTimeout(showResultsModal, 550);
+      }
+    }
+
+    // Update sticky header stats & progress bar
+    function updateHeaderStats() {
+      const answered = Object.keys(userAnswers).length;
+      const pct = Math.round((answered / totalQuestions) * 100);
+      statAnsweredEl.textContent = `${answered}/${totalQuestions}`;
+      statCorrectEl.textContent = correctCount;
+      statWrongEl.textContent = wrongCount;
+      progressBarEl.style.width = `${pct}%`;
+    }
+
+    // Show results modal
+    function showResultsModal() {
+      const answered = Object.keys(userAnswers).length;
+      const unanswered = totalQuestions - answered;
+      const percent = Math.round((correctCount / totalQuestions) * 100);
+
+      resultTotalEl.textContent = totalQuestions;
+      resultCorrectEl.textContent = correctCount;
+      resultWrongEl.textContent = wrongCount;
+      resultPercentEl.textContent = `${percent}%`;
+
+      if (percent >= 86) {
+        resultGradeBadgeEl.textContent = "A'lo natija (5)";
+        resultGradeBadgeEl.className = "inline-block mt-2 px-4 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800";
+      } else if (percent >= 71) {
+        resultGradeBadgeEl.textContent = "Yaxshi natija (4)";
+        resultGradeBadgeEl.className = "inline-block mt-2 px-4 py-1 rounded-full text-sm font-bold bg-lime-100 text-lime-800";
+      } else if (percent >= 56) {
+        resultGradeBadgeEl.textContent = "Qoniqarli (3)";
+        resultGradeBadgeEl.className = "inline-block mt-2 px-4 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-800";
+      } else {
+        resultGradeBadgeEl.textContent = "Qoniqarsiz (2) — qayta urinib ko'ring";
+        resultGradeBadgeEl.className = "inline-block mt-2 px-4 py-1 rounded-full text-sm font-bold bg-rose-100 text-rose-800";
+      }
+
+      if (unanswered > 0) {
+        resultUnansweredNoteEl.classList.remove('hidden');
+        resultUnansweredNoteEl.textContent = `Eslatma: ${unanswered} ta savolga hali javob berilmadi.`;
+      } else {
+        resultUnansweredNoteEl.classList.add('hidden');
+      }
+
+      resultModal.classList.remove('hidden');
+      resultModal.classList.add('flex');
+    }
+
+    // Close modal
+    function closeResultsModal() {
+      resultModal.classList.add('hidden');
+      resultModal.classList.remove('flex');
+    }
+
+    // Restart quiz
+    function restartQuiz() {
+      userAnswers = {};
+      correctCount = 0;
+      wrongCount = 0;
+      closeResultsModal();
+      renderQuiz();
+      updateHeaderStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Scroll to first unanswered question
+    function scrollToFirstUnanswered() {
+      const first = QUESTIONS.find((item) => userAnswers[item.id] === undefined);
+      if (first) {
+        const el = document.getElementById(`question-card-${first.id}`);
+        if (el) {
+          const offset = 110;
+          const top = el.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      } else {
+        showResultsModal();
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('btn-finish-top').addEventListener('click', showResultsModal);
+    document.getElementById('btn-finish-bottom').addEventListener('click', showResultsModal);
+    document.getElementById('btn-close-modal').addEventListener('click', closeResultsModal);
+    document.getElementById('btn-review-modal').addEventListener('click', closeResultsModal);
+    document.getElementById('btn-restart-modal').addEventListener('click', restartQuiz);
+    document.getElementById('btn-reset-top').addEventListener('click', restartQuiz);
+    document.getElementById('btn-scroll-unanswered').addEventListener('click', scrollToFirstUnanswered);
+
+    // Close modal on backdrop click
+    resultModal.addEventListener('click', (e) => {
+      if (e.target === resultModal) closeResultsModal();
+    });
+
+    // Initialize
+    renderQuiz();
+    updateHeaderStats();
+  </script>
+</body>
+</html>
